@@ -4,6 +4,7 @@ Each corruption has three levels. The same photo name always gives the same resu
 strength changes between levels, so scores at different levels can be compared.
 """
 
+import functools
 import zlib
 
 import cv2
@@ -40,20 +41,32 @@ def glare(image: np.ndarray, level: int, rng: np.random.Generator) -> np.ndarray
     centre_x, centre_y = rng.uniform(0.2, 0.8) * width, rng.uniform(0.2, 0.8) * height
     strength, spread = GLARE[level]
     radius = spread * max(height, width)
-    y, x = np.ogrid[:height, :width]
-    distance = (x - centre_x) ** 2 + (y - centre_y) ** 2
-    light = strength * np.exp(-distance / (2 * radius**2))[..., None]
+    # A round Gaussian is the product of one along x and one along y.
+    along_x = np.exp(-((np.arange(width, dtype=np.float32) - centre_x) ** 2) / (2 * radius**2))
+    along_y = np.exp(-((np.arange(height, dtype=np.float32) - centre_y) ** 2) / (2 * radius**2))
+    light = (strength * np.outer(along_y, along_x)).astype(np.float32)[..., None]
     # Move each pixel towards white, so bright areas saturate instead of overflowing.
     return to_uint8(image + (255 - image.astype(np.float32)) * light)
 
 
-def low_light(image: np.ndarray, level: int, rng: np.random.Generator) -> np.ndarray:
-    """Darken the scene and add the noise a sensor shows when it collects little light."""
+@functools.cache
+def noisy_values(level: int) -> np.ndarray:
+    """For each of the 256 pixel values, 4096 random results of taking the photo in low light.
+
+    Drawing a photon count for every pixel is slow. Picking from this table looks the same.
+    """
     light, photons = LOW_LIGHT[level]
     # Light adds up linearly, but image files are gamma encoded, so convert there and back.
-    linear = (image.astype(np.float32) / 255) ** 2.2 * light
-    noisy = rng.poisson(linear * photons) / photons
-    return to_uint8(255 * np.clip(noisy, 0, 1) ** (1 / 2.2))
+    linear = (np.arange(256) / 255) ** 2.2 * light
+    counts = np.random.default_rng(level).poisson(linear[:, None] * photons, (256, 4096))
+    return to_uint8(255 * np.clip(counts / photons, 0, 1) ** (1 / 2.2))
+
+
+def low_light(image: np.ndarray, level: int, rng: np.random.Generator) -> np.ndarray:
+    """Darken the scene and add the noise a sensor shows when it collects little light."""
+    table = noisy_values(level)
+    picks = rng.integers(0, table.shape[1], image.shape, dtype=np.uint16)
+    return table[image, picks]
 
 
 def to_uint8(image: np.ndarray) -> np.ndarray:

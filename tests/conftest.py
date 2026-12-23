@@ -1,8 +1,9 @@
 import cv2
 import numpy as np
 import pytest
+from ultralytics import YOLO
 
-from road_damage_edge.config import DataConfig
+from road_damage_edge.config import Config, DataConfig, ModelConfig, TrainConfig
 from road_damage_edge.data.prepare import prepare
 
 
@@ -27,3 +28,15 @@ def dataset(tmp_path):
     config = DataConfig(root=tmp_path, seen_countries=("Japan",), unseen_countries=("India",))
     prepare(config)
     return config
+
+
+@pytest.fixture
+def config(dataset, tmp_path):
+    """Two epochs on the tiny generated dataset, starting from an untrained model."""
+    weights = tmp_path / "untrained.pt"
+    YOLO("yolo11n.yaml").save(weights)
+    return Config(
+        model=ModelConfig(weights=weights, image_size=64),
+        data=dataset,
+        train=TrainConfig(base_weights=weights, epochs=2, batch=8),
+    )

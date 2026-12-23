@@ -1,11 +1,14 @@
 """Fine-tune YOLO11n on the prepared road damage data."""
 
+import json
 import time
+from functools import partial
 from pathlib import Path
 
 from ultralytics import YOLO
 
 from road_damage_edge.config import Config
+from road_damage_edge.corrupted_data import RobustTrainer
 from road_damage_edge.data.splits import DATASET_FILE
 
 
@@ -38,6 +41,7 @@ class TimeLimit:
 def train(
     config: Config,
     name: str,
+    robust: bool = False,
     device: str = "cpu",
     max_hours: float | None = None,
     runs: Path = Path("runs"),
@@ -45,7 +49,9 @@ def train(
 ) -> Path | None:
     """Train, or continue an unfinished run with the same name.
 
-    Returns the best weights, or None if the time ran out first.
+    A robust run also trains on blurred, overexposed and dark photos. A run that is
+    continued stays robust or not, whatever `robust` says. Returns the best weights, or None if the
+    time ran out first.
     """
     dataset = config.data.root / DATASET_FILE
     if not dataset.exists():
@@ -53,6 +59,7 @@ def train(
 
     folder = runs.resolve() / name
     best, last = folder / "weights" / "best.pt", folder / "weights" / "last.pt"
+    notes = folder / "robust.json"
     settings = {"data": str(dataset), "device": device}
     if last.exists():
         model = YOLO(last)
@@ -60,10 +67,13 @@ def train(
             print(f"{name} is already finished")
             return best
         print(f"continuing {name} after epoch {model.ckpt['epoch'] + 1}", flush=True)
+        robust = json.loads(notes.read_text())
         settings |= {"resume": True, "save_dir": str(folder)}
     else:
         config.train.base_weights.parent.mkdir(parents=True, exist_ok=True)
         model = YOLO(config.train.base_weights)
+        folder.mkdir(parents=True, exist_ok=True)
+        notes.write_text(json.dumps(robust))
         settings |= {
             "project": str(folder.parent),
             "name": name,
@@ -80,8 +90,10 @@ def train(
         limit = TimeLimit(max_hours)
         model.add_callback("on_train_epoch_start", limit.on_train_epoch_start)
         model.add_callback("on_model_save", limit.on_model_save)
+    # Without a trainer, Ultralytics uses its standard one.
+    trainer = partial(RobustTrainer, share=config.train.corrupted_share) if robust else None
     try:
-        model.train(**settings)
+        model.train(trainer=trainer, **settings)
     except OutOfTime:
         print(f"time is up, run the same command again to continue {name}")
         return None

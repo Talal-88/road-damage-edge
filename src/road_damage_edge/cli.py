@@ -35,6 +35,7 @@ def build_parser() -> argparse.ArgumentParser:
     train = commands.add_parser("train", help="train, or continue an unfinished run")
     train.add_argument("name", help="results go to runs/<name>")
     add_config_option(train)
+    train.add_argument("--robust", action="store_true", help="add blur, glare and low light")
     train.add_argument("--device", default="cpu", help="cpu, or a GPU number such as 0")
     train.add_argument("--max-hours", type=float, help="stop in time and continue later")
     train.add_argument("--epochs", type=int, help="override the config, for quick tests")
@@ -83,6 +84,7 @@ def run_train(args: argparse.Namespace) -> None:
     best = train(
         load_config(args.config),
         args.name,
+        robust=args.robust,
         device=args.device,
         max_hours=args.max_hours,
         **{key: value for key, value in overrides.items() if value is not None},

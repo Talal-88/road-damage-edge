@@ -3,32 +3,31 @@ from types import SimpleNamespace
 import pytest
 from ultralytics import YOLO
 
-from road_damage_edge.config import Config, ModelConfig, TrainConfig
+from road_damage_edge.config import Config
+from road_damage_edge.corrupted_data import RobustTrainer
 from road_damage_edge.train import OutOfTime, TimeLimit, train
 
 
-@pytest.fixture
-def config(dataset, tmp_path):
-    """Two epochs on the tiny generated dataset, starting from an untrained model."""
-    weights = tmp_path / "untrained.pt"
-    YOLO("yolo11n.yaml").save(weights)
-    return Config(
-        model=ModelConfig(weights=weights, image_size=64),
-        data=dataset,
-        train=TrainConfig(base_weights=weights, epochs=2, batch=8),
+def test_robust_run_can_be_stopped_and_continued(config, tmp_path, capsys, monkeypatch):
+    shares = []
+    real = RobustTrainer.__init__
+    monkeypatch.setattr(
+        RobustTrainer,
+        "__init__",
+        lambda self, *args, share, **kw: (
+            shares.append(share) or real(self, *args, share=share, **kw)
+        ),
     )
-
-
-def test_run_can_be_stopped_and_continued(config, tmp_path, capsys):
     runs = tmp_path / "runs"
     options = {"runs": runs, "workers": 0, "plots": False}
 
-    assert train(config, "tiny", max_hours=0, **options) is None
+    assert train(config, "tiny", robust=True, max_hours=0, **options) is None
     epochs = (runs / "tiny" / "results.csv").read_text().splitlines()[1:]
     assert len(epochs) <= 1
 
     best = train(config, "tiny", **options)
     assert best == runs / "tiny" / "weights" / "best.pt"
+    assert shares == [0.5, 0.5]  # still robust, although the second call did not ask for it
     assert "continuing tiny after epoch 1" in capsys.readouterr().out
     assert len((runs / "tiny" / "results.csv").read_text().splitlines()) == 1 + 2
     assert list(YOLO(best).names.values()) == [
