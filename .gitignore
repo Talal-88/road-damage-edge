@@ -1,0 +1,24 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+build/
+dist/
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+.coverage
+
+# Data, weights and generated output
+/data/
+/weights/
+/runs/
+/outputs/
+*.pt
+*.onnx
+
+# Local settings
+.env
+.vscode/
+.idea/
+.DS_Store

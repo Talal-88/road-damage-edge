@@ -1,0 +1,26 @@
+[project]
+name = "road-damage-edge"
+version = "0.0.0"
+description = "Road damage detection on ordinary CPUs, with a review queue for unfamiliar damage"
+readme = "README.md"
+requires-python = ">=3.12,<3.13"
+license = "AGPL-3.0-only"
+license-files = ["LICENSE"]
+authors = [{ name = "Talal Al-Bulushi" }]
+dependencies = []
+
+[dependency-groups]
+dev = ["pytest>=9.0", "ruff>=0.17"]
+
+[build-system]
+requires = ["uv_build>=0.11,<0.12"]
+build-backend = "uv_build"
+
+[tool.ruff]
+line-length = 100
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "SIM", "PTH"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
