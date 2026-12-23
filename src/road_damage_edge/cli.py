@@ -31,6 +31,13 @@ def build_parser() -> argparse.ArgumentParser:
     check = commands.add_parser("check-data", help="check the splits and count the labels")
     add_config_option(check)
     check.set_defaults(run=run_check_data)
+
+    corrupt = commands.add_parser("corrupt", help="add blur, glare or low light to an image")
+    corrupt.add_argument("image", type=Path)
+    corrupt.add_argument("output", type=Path)
+    corrupt.add_argument("--kind", choices=["motion_blur", "glare", "low_light"], required=True)
+    corrupt.add_argument("--level", type=int, choices=[1, 2, 3], default=2)
+    corrupt.set_defaults(run=run_corrupt)
     return parser
 
 
@@ -58,6 +65,15 @@ def run_check_data(args: argparse.Namespace) -> None:
     print_report(report)
     if report.problems:
         raise ValueError("the splits are not safe to use")
+
+
+def run_corrupt(args: argparse.Namespace) -> None:
+    from road_damage_edge.corrupt import corrupt
+    from road_damage_edge.detect import read_image, write_image
+
+    image = read_image(args.image)
+    write_image(args.output, corrupt(image, args.kind, args.level, args.image.stem))
+    print(f"saved {args.output}")
 
 
 def run_detect(args: argparse.Namespace) -> None:
