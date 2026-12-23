@@ -38,3 +38,9 @@ def test_bad_settings_are_rejected(tmp_path, line):
 def test_empty_file_is_rejected(tmp_path):
     with pytest.raises(ValidationError):
         load_config(write(tmp_path, ""))
+
+
+def test_country_cannot_be_seen_and_unseen(tmp_path):
+    text = "model:\n  weights: a.pt\ndata:\n  seen_countries: [India]\n"
+    with pytest.raises(ValidationError, match="India"):
+        load_config(write(tmp_path, text))

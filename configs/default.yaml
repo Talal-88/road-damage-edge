@@ -4,3 +4,12 @@ model:
   image_size: 640
   confidence: 0.25
   iou: 0.7
+
+data:
+  root: data
+  seen_countries: [Japan, United_States, Czech, China_MotorBike]
+  # Never trained on. They test how the model handles unfamiliar roads.
+  unseen_countries: [India, China_Drone]
+  # Share of each seen country used for validation, and again for the test.
+  holdout: 0.1
+  seed: 0
