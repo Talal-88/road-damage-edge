@@ -25,6 +25,9 @@ class DataConfig(_Section):
     seen_countries: tuple[str, ...] = ("Japan", "United_States", "Czech", "China_MotorBike")
     # Never trained on, only used to test unfamiliar roads.
     unseen_countries: tuple[str, ...] = ("India", "China_Drone")
+    # Share of each seen country used for validation, and again for the test.
+    holdout: float = Field(default=0.1, gt=0, lt=0.5)
+    seed: int = 0
 
     @model_validator(mode="after")
     def countries_do_not_overlap(self) -> Self:

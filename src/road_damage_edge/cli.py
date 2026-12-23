@@ -23,6 +23,10 @@ def build_parser() -> argparse.ArgumentParser:
     download = commands.add_parser("download", help="download the RDD2022 countries we use")
     add_config_option(download)
     download.set_defaults(run=run_download)
+
+    prepare = commands.add_parser("prepare", help="convert labels and build the splits")
+    add_config_option(prepare)
+    prepare.set_defaults(run=run_prepare)
     return parser
 
 
@@ -35,6 +39,12 @@ def run_download(args: argparse.Namespace) -> None:
 
     data = load_config(args.config).data
     download_countries([*data.seen_countries, *data.unseen_countries], data.root)
+
+
+def run_prepare(args: argparse.Namespace) -> None:
+    from road_damage_edge.data.prepare import prepare
+
+    prepare(load_config(args.config).data)
 
 
 def run_detect(args: argparse.Namespace) -> None:
