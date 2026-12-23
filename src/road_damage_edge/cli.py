@@ -1,0 +1,51 @@
+"""Command line entry point."""
+
+import argparse
+import sys
+from collections.abc import Sequence
+from pathlib import Path
+
+from yaml import YAMLError
+
+from road_damage_edge.config import load_config
+
+
+def build_parser() -> argparse.ArgumentParser:
+    parser = argparse.ArgumentParser(prog="rde", description="Road damage detection on a CPU")
+    commands = parser.add_subparsers(dest="command", required=True)
+
+    detect = commands.add_parser("detect", help="detect objects in one image")
+    detect.add_argument("image", type=Path)
+    detect.add_argument("--config", type=Path, default=Path("configs/default.yaml"))
+    detect.add_argument("--output", type=Path, help="save a copy of the image with boxes")
+    detect.set_defaults(run=run_detect)
+    return parser
+
+
+def run_detect(args: argparse.Namespace) -> None:
+    config = load_config(args.config)
+
+    # Imported here because loading PyTorch is slow and --help does not need it.
+    from road_damage_edge.detect import Detector, draw, read_image, write_image
+
+    image = read_image(args.image)
+    detections = Detector.from_config(config.model).detect(image)
+
+    print(f"{len(detections)} detection(s)")
+    for detection in detections:
+        box = ", ".join(f"{value:.0f}" for value in detection.box)
+        print(f"  {detection.label:<16}{detection.confidence:.2f}  [{box}]")
+
+    if args.output:
+        write_image(args.output, draw(image, detections))
+        print(f"saved {args.output}")
+
+
+def main(argv: Sequence[str] | None = None) -> int:
+    args = build_parser().parse_args(argv)
+    try:
+        args.run(args)
+    except (OSError, ValueError, YAMLError) as error:
+        print(f"error: {error}", file=sys.stderr)
+        return 1
+    return 0

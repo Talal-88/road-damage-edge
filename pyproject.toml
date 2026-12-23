@@ -8,9 +8,17 @@ license = "AGPL-3.0-only"
 license-files = ["LICENSE"]
 authors = [{ name = "Talal Al-Bulushi" }]
 dependencies = [
+    "numpy>=2.0",
+    "opencv-python>=4.10",
     "pydantic>=2.14",
     "pyyaml>=6.0",
+    "torch>=2.8",
+    "torchvision>=0.23",
+    "ultralytics>=8.4",
 ]
+
+[project.scripts]
+rde = "road_damage_edge.cli:main"
 
 [dependency-groups]
 dev = ["pytest>=9.0", "ruff>=0.17"]
@@ -27,3 +35,13 @@ select = ["E", "F", "W", "I", "B", "UP", "SIM", "PTH"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+
+# CPU builds keep the install small. Kaggle brings its own GPU build for training.
+[[tool.uv.index]]
+name = "pytorch-cpu"
+url = "https://download.pytorch.org/whl/cpu"
+explicit = true
+
+[tool.uv.sources]
+torch = { index = "pytorch-cpu" }
+torchvision = { index = "pytorch-cpu" }
