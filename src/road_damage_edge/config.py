@@ -1,9 +1,10 @@
 """Project settings, loaded from a YAML file."""
 
 from pathlib import Path
+from typing import Self
 
 import yaml
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 
 class _Section(BaseModel):
@@ -18,8 +19,23 @@ class ModelConfig(_Section):
     iou: float = Field(default=0.7, ge=0, le=1)
 
 
+class DataConfig(_Section):
+    root: Path = Path("data")
+    # Used for training, validation and the normal test.
+    seen_countries: tuple[str, ...] = ("Japan", "United_States", "Czech", "China_MotorBike")
+    # Never trained on, only used to test unfamiliar roads.
+    unseen_countries: tuple[str, ...] = ("India", "China_Drone")
+
+    @model_validator(mode="after")
+    def countries_do_not_overlap(self) -> Self:
+        if both := set(self.seen_countries) & set(self.unseen_countries):
+            raise ValueError(f"countries are both seen and unseen: {', '.join(sorted(both))}")
+        return self
+
+
 class Config(_Section):
     model: ModelConfig
+    data: DataConfig = DataConfig()
 
 
 def load_config(path: Path) -> Config:

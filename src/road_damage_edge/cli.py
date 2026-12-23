@@ -16,10 +16,25 @@ def build_parser() -> argparse.ArgumentParser:
 
     detect = commands.add_parser("detect", help="detect objects in one image")
     detect.add_argument("image", type=Path)
-    detect.add_argument("--config", type=Path, default=Path("configs/default.yaml"))
+    add_config_option(detect)
     detect.add_argument("--output", type=Path, help="save a copy of the image with boxes")
     detect.set_defaults(run=run_detect)
+
+    download = commands.add_parser("download", help="download the RDD2022 countries we use")
+    add_config_option(download)
+    download.set_defaults(run=run_download)
     return parser
+
+
+def add_config_option(parser: argparse.ArgumentParser) -> None:
+    parser.add_argument("--config", type=Path, default=Path("configs/default.yaml"))
+
+
+def run_download(args: argparse.Namespace) -> None:
+    from road_damage_edge.data.download import download_countries
+
+    data = load_config(args.config).data
+    download_countries([*data.seen_countries, *data.unseen_countries], data.root)
 
 
 def run_detect(args: argparse.Namespace) -> None:
