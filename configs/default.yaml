@@ -1,0 +1,6 @@
+model:
+  # Pretrained COCO weights for now. They know cars and people, not road damage.
+  weights: weights/yolo11n.pt
+  image_size: 640
+  confidence: 0.25
+  iou: 0.7

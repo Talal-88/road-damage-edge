@@ -7,7 +7,10 @@ requires-python = ">=3.12,<3.13"
 license = "AGPL-3.0-only"
 license-files = ["LICENSE"]
 authors = [{ name = "Talal Al-Bulushi" }]
-dependencies = []
+dependencies = [
+    "pydantic>=2.14",
+    "pyyaml>=6.0",
+]
 
 [dependency-groups]
 dev = ["pytest>=9.0", "ruff>=0.17"]
