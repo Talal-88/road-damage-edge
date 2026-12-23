@@ -6,7 +6,7 @@ The goal is a small detector that has been compressed for cheap hardware, tested
 poor-quality images, and able to say "I have not seen this before" instead of guessing.
 
 **Status:** early. The command below runs a general pretrained YOLO11n, which knows cars and
-people but not road damage. Training on road damage comes next.
+people but not road damage. The road damage dataset is ready, and training on it comes next.
 
 ## Quick start
 
@@ -31,9 +31,21 @@ uv run rde detect path\to\photo.jpg --output outputs\result.jpg
 The first run downloads the model weights (about 5 MB) into `weights/`. Settings such as the
 confidence threshold are in [configs/default.yaml](configs/default.yaml).
 
+## Dataset
+
+`uv run rde download` and `uv run rde prepare` fetch about 2.65 GB of the RDD2022 road damage dataset
+and split it. Potholes, India and drone photos are kept out of training, to test how the model reacts to
+things it has never seen. See [docs/data.md](docs/data.md) for the splits and their limits.
+
+To see what a photo looks like in poor conditions:
+
+```powershell
+uv run rde corrupt path\to\photo.jpg outputs\dark.jpg --kind low_light --level 3
+```
+
 ## Planned
 
-- **Training:** fine-tune on the RDD2022 road damage dataset.
+- **Training:** fine-tune on the prepared data.
 - **Robustness:** measure accuracy under motion blur, glare and low light.
 - **Compression:** compare the original model with ONNX and INT8 versions on size, speed and accuracy.
 - **Unfamiliar damage:** flag it and send it to a review queue for labelling.
