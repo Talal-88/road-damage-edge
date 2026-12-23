@@ -32,6 +32,15 @@ def build_parser() -> argparse.ArgumentParser:
     add_config_option(check)
     check.set_defaults(run=run_check_data)
 
+    train = commands.add_parser("train", help="train, or continue an unfinished run")
+    train.add_argument("name", help="results go to runs/<name>")
+    add_config_option(train)
+    train.add_argument("--device", default="cpu", help="cpu, or a GPU number such as 0")
+    train.add_argument("--max-hours", type=float, help="stop in time and continue later")
+    train.add_argument("--epochs", type=int, help="override the config, for quick tests")
+    train.add_argument("--fraction", type=float, help="share of the photos, for quick tests")
+    train.set_defaults(run=run_train)
+
     corrupt = commands.add_parser("corrupt", help="add blur, glare or low light to an image")
     corrupt.add_argument("image", type=Path)
     corrupt.add_argument("output", type=Path)
@@ -65,6 +74,21 @@ def run_check_data(args: argparse.Namespace) -> None:
     print_report(report)
     if report.problems:
         raise ValueError("the splits are not safe to use")
+
+
+def run_train(args: argparse.Namespace) -> None:
+    from road_damage_edge.train import train
+
+    overrides = {"epochs": args.epochs, "fraction": args.fraction}
+    best = train(
+        load_config(args.config),
+        args.name,
+        device=args.device,
+        max_hours=args.max_hours,
+        **{key: value for key, value in overrides.items() if value is not None},
+    )
+    if best:
+        print(f"best weights: {best}")
 
 
 def run_corrupt(args: argparse.Namespace) -> None:

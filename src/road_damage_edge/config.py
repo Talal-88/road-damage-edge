@@ -36,9 +36,19 @@ class DataConfig(_Section):
         return self
 
 
+class TrainConfig(_Section):
+    base_weights: Path = Path("weights/yolo11n.pt")
+    epochs: int = Field(default=100, gt=0)
+    # Stop when validation has not improved for this many epochs.
+    patience: int = Field(default=20, gt=0)
+    batch: int = Field(default=32, gt=0)
+    seed: int = 0
+
+
 class Config(_Section):
     model: ModelConfig
     data: DataConfig = DataConfig()
+    train: TrainConfig = TrainConfig()
 
 
 def load_config(path: Path) -> Config:
