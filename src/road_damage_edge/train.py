@@ -85,6 +85,10 @@ def train(
             "seed": config.train.seed,
             **overrides,
         }
+        if "epochs" in overrides:
+            # Ultralytics turns mosaic off for the last 10 epochs, so a short test would never use
+            # it and look faster than real training.
+            settings["close_mosaic"] = 0
 
     if max_hours is not None:
         limit = TimeLimit(max_hours)
