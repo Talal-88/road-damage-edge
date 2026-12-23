@@ -42,6 +42,15 @@ def build_parser() -> argparse.ArgumentParser:
     train.add_argument("--fraction", type=float, help="share of the photos, for quick tests")
     train.set_defaults(run=run_train)
 
+    evaluate = commands.add_parser("evaluate", help="score a model on clean and corrupted photos")
+    evaluate.add_argument("weights", type=Path)
+    evaluate.add_argument("output", type=Path, help="JSON file for the scores")
+    add_config_option(evaluate)
+    # Decisions are made on val. The test split is only for the final scores.
+    evaluate.add_argument("--split", choices=["val", "test"], default="val")
+    evaluate.add_argument("--device", default="cpu", help="cpu, or a GPU number such as 0")
+    evaluate.set_defaults(run=run_evaluate)
+
     corrupt = commands.add_parser("corrupt", help="add blur, glare or low light to an image")
     corrupt.add_argument("image", type=Path)
     corrupt.add_argument("output", type=Path)
@@ -91,6 +100,14 @@ def run_train(args: argparse.Namespace) -> None:
     )
     if best:
         print(f"best weights: {best}")
+
+
+def run_evaluate(args: argparse.Namespace) -> None:
+    from road_damage_edge.evaluate import evaluate, print_result, save_result
+
+    result = evaluate(load_config(args.config), args.weights, args.split, args.device)
+    save_result(result, args.output)
+    print_result(result)
 
 
 def run_corrupt(args: argparse.Namespace) -> None:
