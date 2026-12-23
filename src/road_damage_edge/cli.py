@@ -27,6 +27,10 @@ def build_parser() -> argparse.ArgumentParser:
     prepare = commands.add_parser("prepare", help="convert labels and build the splits")
     add_config_option(prepare)
     prepare.set_defaults(run=run_prepare)
+
+    check = commands.add_parser("check-data", help="check the splits and count the labels")
+    add_config_option(check)
+    check.set_defaults(run=run_check_data)
     return parser
 
 
@@ -45,6 +49,15 @@ def run_prepare(args: argparse.Namespace) -> None:
     from road_damage_edge.data.prepare import prepare
 
     prepare(load_config(args.config).data)
+
+
+def run_check_data(args: argparse.Namespace) -> None:
+    from road_damage_edge.data.check import check_splits, print_report
+
+    report = check_splits(load_config(args.config).data)
+    print_report(report)
+    if report.problems:
+        raise ValueError("the splits are not safe to use")
 
 
 def run_detect(args: argparse.Namespace) -> None:
