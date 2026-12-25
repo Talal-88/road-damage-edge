@@ -1,13 +1,17 @@
 # Optimization
 
+The finished files are part of the release. To use the compressed model, set `model.weights` in
+[configs/default.yaml](../configs/default.yaml) to `weights/road-damage-robust-int8.onnx`. It is
+downloaded on first use. The steps below show how the files were made.
+
 ## ONNX
 
 ```powershell
 uv run rde export weights\road-damage-robust.pt
 ```
 
-This writes `weights\road-damage-robust.onnx`. To use it, set `model.weights` to that file in
-[configs/default.yaml](../configs/default.yaml). ONNX Runtime then runs the network instead of PyTorch.
+This writes `weights\road-damage-robust.onnx`. With this file, ONNX Runtime runs the network instead of
+PyTorch.
 
 The input size is fixed at 640 x 640 and photos are processed one at a time, which suits a CPU.
 

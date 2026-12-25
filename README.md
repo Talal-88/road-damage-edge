@@ -62,8 +62,9 @@ The same model in three formats, on a laptop CPU (Ryzen 7 7730U) with one thread
 | ONNX | 10.6 MB | 151 ms | 0.637 |
 | ONNX INT8 | 3.3 MB | 110 ms | 0.623 |
 
-The time covers the network only. INT8 loses more accuracy on blurred photos. See
-[docs/optimization.md](docs/optimization.md) for how to make these files and for all measurements.
+The time covers the network only. INT8 loses more accuracy on blurred photos. To use it, set
+`model.weights` in [configs/default.yaml](configs/default.yaml) to `weights/road-damage-robust-int8.onnx`.
+See [docs/optimization.md](docs/optimization.md) for how the files are made and for all measurements.
 
 ## Dataset
 

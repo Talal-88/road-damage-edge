@@ -2,6 +2,17 @@
 
 Versions follow [Semantic Versioning](https://semver.org/).
 
+## 0.4.0 (2026-12-25)
+
+The model can be compressed to a third of its ONNX size. PyTorch stays the default.
+
+- `rde export` converts a trained model to ONNX, and `rde quantize` compresses that to INT8.
+- `rde detect` and `rde evaluate` also accept ONNX files. The finished files are downloaded on first use.
+- `rde benchmark` measures size and speed on your own CPU.
+- Speed, size and accuracy of each version are in `docs/optimization.md`.
+- Fixed: `rde evaluate` scored PyTorch models at 672 pixels instead of 640. Most scores published with
+  0.3.0 were 0.01 to 0.03 too high. `docs/results.md` has the corrected ones.
+
 ## 0.3.0 (2026-12-25)
 
 The detector now finds longitudinal, transverse and alligator cracks.
