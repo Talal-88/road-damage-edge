@@ -52,7 +52,7 @@ def evaluate(
     ensure_weights(weights)
     if not weights.exists():
         raise FileNotFoundError(f"{weights} is missing")
-    model = YOLO(weights)
+    model = YOLO(weights, task="detect")
     scores = {}
     for condition in CONDITIONS:
         validator = None  # the standard one

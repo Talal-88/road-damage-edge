@@ -57,6 +57,11 @@ def build_parser() -> argparse.ArgumentParser:
     compare.add_argument("--chart", type=Path, help="also save an SVG chart")
     compare.set_defaults(run=run_compare)
 
+    export = commands.add_parser("export", help="convert a trained model to ONNX")
+    export.add_argument("weights", type=Path)
+    add_config_option(export)
+    export.set_defaults(run=run_export)
+
     corrupt = commands.add_parser("corrupt", help="add blur, glare or low light to an image")
     corrupt.add_argument("image", type=Path)
     corrupt.add_argument("output", type=Path)
@@ -125,6 +130,13 @@ def run_compare(args: argparse.Namespace) -> None:
         args.chart.parent.mkdir(parents=True, exist_ok=True)
         args.chart.write_text(chart(pair), encoding="utf-8", newline="\n")
         print(f"saved {args.chart}")
+
+
+def run_export(args: argparse.Namespace) -> None:
+    from road_damage_edge.export import export_onnx
+
+    path = export_onnx(args.weights, load_config(args.config).model.image_size)
+    print(f"saved {path}")
 
 
 def run_corrupt(args: argparse.Namespace) -> None:
