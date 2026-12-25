@@ -68,6 +68,13 @@ def build_parser() -> argparse.ArgumentParser:
     add_config_option(quantize)
     quantize.set_defaults(run=run_quantize)
 
+    benchmark = commands.add_parser("benchmark", help="measure model size and speed on this CPU")
+    benchmark.add_argument("models", type=Path, nargs="+")
+    benchmark.add_argument("--threads", type=int, nargs="+", default=[1, 8])
+    benchmark.add_argument("--output", type=Path, help="also save the numbers as JSON")
+    add_config_option(benchmark)
+    benchmark.set_defaults(run=run_benchmark)
+
     corrupt = commands.add_parser("corrupt", help="add blur, glare or low light to an image")
     corrupt.add_argument("image", type=Path)
     corrupt.add_argument("output", type=Path)
@@ -154,6 +161,16 @@ def run_quantize(args: argparse.Namespace) -> None:
     photos = pick_photos(train_split, config.quantize.photos, config.quantize.seed)
     quantize(args.model, args.output, photos)
     print(f"saved {args.output}, calibrated on {len(photos)} photos")
+
+
+def run_benchmark(args: argparse.Namespace) -> None:
+    from road_damage_edge.benchmark import benchmark, table
+    from road_damage_edge.evaluate import save_result
+
+    report = benchmark(args.models, load_config(args.config).model.image_size, args.threads)
+    print(table(report))
+    if args.output:
+        save_result(report, args.output)
 
 
 def run_corrupt(args: argparse.Namespace) -> None:

@@ -28,3 +28,25 @@ Two choices matter:
   which can overflow. In a trial on such a CPU, with the last layers compressed too, 8-bit weights scored
   0.579 mAP50 on 300 validation photos and 7-bit weights 0.652. The uncompressed model scored 0.662. The
   overflow gives no error, only worse detections.
+
+## Speed and size
+
+```powershell
+uv run rde benchmark weights\road-damage-robust.pt weights\road-damage-robust.onnx weights\road-damage-robust-int8.onnx --output results\speed.json
+```
+
+Measured on a laptop with an AMD Ryzen 7 7730U (8 cores, no VNNI), Windows 11, plugged in:
+
+| Model | Size | 1 thread | 8 threads |
+|---|---|---|---|
+| PyTorch | 5.5 MB | 201 ms | 66 ms |
+| ONNX | 10.6 MB | 151 ms | 43 ms |
+| ONNX INT8 | 3.3 MB | 110 ms | 36 ms |
+
+- **How it is measured:** the median of 30 runs of the network alone, on one 640 x 640 input. Loading the
+  photo and removing duplicate boxes are not included. The models take turns, each in its own process.
+- **PyTorch file size:** the `.pt` file stores 16-bit numbers and the ONNX file 32-bit ones, so it is
+  smaller, but both compute in 32 bits.
+- **Spread:** with 8 threads, INT8 took 35 to 40 ms in three measurements. The lead over plain ONNX is
+  small there, and clearer with one thread.
+- **Other computers:** a CPU with VNNI should gain more from INT8. That has not been measured.
