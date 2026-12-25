@@ -88,8 +88,14 @@ class Detector:
         return self._run(image)
 
     def look(self, image: np.ndarray) -> View:
-        """Return the detections and the features, from a single run of the network."""
+        """Return the detections and the features.
+
+        A square photo needs one run of the network, others need a second one. All training photos
+        are square, so the grey border that Ultralytics adds makes other photos look unfamiliar.
+        """
         detections = self._run(image)
+        if image.shape[0] != image.shape[1]:
+            self._run(mirror_to_square(image))
         if self._features is None:
             raise ValueError(
                 f"{self.config.weights} has no features output, export it again with 'rde export'"
@@ -113,6 +119,15 @@ class Detector:
             )
         ]
         return sorted(detections, key=lambda d: d.confidence, reverse=True)
+
+
+def mirror_to_square(image: np.ndarray) -> np.ndarray:
+    """Fill the missing area with a mirror image of the photo."""
+    height, width = image.shape[:2]
+    down, right = max(width - height, 0), max(height - width, 0)
+    return cv2.copyMakeBorder(
+        image, down // 2, down - down // 2, right // 2, right - right // 2, cv2.BORDER_REFLECT_101
+    )
 
 
 def draw(image: np.ndarray, detections: list[Detection]) -> np.ndarray:

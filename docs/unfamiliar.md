@@ -19,7 +19,11 @@ return features, so export them again with `rde export`.
 ## How it works
 
 1. The network turns a photo into 256 numbers: the average of its last layer before it looks for boxes.
-   They come from the same run as the boxes, so the network does not run twice.
+   For a square photo they come from the same run as the boxes, so the network does not run twice.
 2. The memory holds these numbers for 3,000 random training photos.
 3. The distance of a new photo is the cosine distance to its 10th nearest training photo.
 4. The limit is set on the validation photos, so that 5% of normal photos are flagged by mistake.
+
+**Photos that are not square** need a second run. Every photo in the dataset is square, so the grey border
+that is normally added to other shapes looks strange to the network. The border is filled with a mirror
+image instead. This does not change the boxes.
