@@ -1,5 +1,7 @@
 model:
-  # Downloaded from the GitHub release on first use. road-damage-baseline.pt is the other one.
+  # Downloaded from the GitHub release on first use. The others are
+  # road-damage-robust-int8.onnx (smaller and faster), road-damage-robust.onnx and
+  # road-damage-baseline.pt.
   weights: weights/road-damage-robust.pt
   image_size: 640
   confidence: 0.25

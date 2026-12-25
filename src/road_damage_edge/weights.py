@@ -6,11 +6,15 @@ import urllib.request
 from http.client import HTTPException
 from pathlib import Path
 
-RELEASE_URL = "https://github.com/Talal-88/road-damage-edge/releases/download/v0.3.0"
+RELEASE_URL = "https://github.com/Talal-88/road-damage-edge/releases/download/v0.4.0"
 # Loading a .pt file can run code, so only accept the exact files that were published.
 PUBLISHED = {
     "road-damage-baseline.pt": "9159c33f78f00c86022ce849db4bc73ed1e6594e5ccfc46e4c16529cc686cda0",
     "road-damage-robust.pt": "acc018414a98384071af822c9408cb681d552bb217523751fa3de8456c4b35c1",
+    "road-damage-robust.onnx": "0fe7e7fa6fbff1ea1dea5360a9779b5272732fb61229edbefca7a87a59b9fce6",
+    "road-damage-robust-int8.onnx": (
+        "1c38e2296cadaf0f87c2e19230d57ddc13d566ac88ee5f09ee5766c495f6f595"
+    ),
 }
 
 
