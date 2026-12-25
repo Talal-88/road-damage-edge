@@ -16,7 +16,7 @@ def write(tmp_path, text):
 
 def test_default_config_is_valid():
     config = load_config(DEFAULT_CONFIG)
-    assert config.model.weights == Path("weights/yolo11n.pt")
+    assert config.model.weights == Path("weights/road-damage-robust.pt")
     assert config.model.image_size == 640
 
 

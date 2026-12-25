@@ -12,6 +12,7 @@ from ultralytics.models.yolo.detect import DetectionValidator
 from road_damage_edge.config import Config
 from road_damage_edge.corrupt import CORRUPTIONS, LEVELS, corrupt
 from road_damage_edge.data.splits import DATASET_FILE
+from road_damage_edge.weights import ensure_weights
 
 CONDITIONS = [None, *((kind, level) for kind in CORRUPTIONS for level in LEVELS)]
 
@@ -48,6 +49,7 @@ def evaluate(
     config: Config, weights: Path, split: str = "val", device: str = "cpu", **overrides
 ) -> dict:
     """Score one model on a split, clean and under every corruption."""
+    ensure_weights(weights)
     if not weights.exists():
         raise FileNotFoundError(f"{weights} is missing")
     model = YOLO(weights)

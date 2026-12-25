@@ -14,7 +14,7 @@ def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="rde", description="Road damage detection on a CPU")
     commands = parser.add_subparsers(dest="command", required=True)
 
-    detect = commands.add_parser("detect", help="detect objects in one image")
+    detect = commands.add_parser("detect", help="find road damage in one photo")
     detect.add_argument("image", type=Path)
     add_config_option(detect)
     detect.add_argument("--output", type=Path, help="save a copy of the image with boxes")

@@ -8,6 +8,7 @@ import numpy as np
 from ultralytics import YOLO
 
 from road_damage_edge.config import ModelConfig
+from road_damage_edge.weights import ensure_weights
 
 
 @dataclass(frozen=True)
@@ -42,7 +43,8 @@ class Detector:
 
     @classmethod
     def from_config(cls, config: ModelConfig) -> "Detector":
-        # Ultralytics downloads its own published weights if the file is missing.
+        ensure_weights(config.weights)
+        # For its own models, such as yolo11n.pt, Ultralytics does the download.
         config.weights.parent.mkdir(parents=True, exist_ok=True)
         return cls(YOLO(config.weights), config)
 
