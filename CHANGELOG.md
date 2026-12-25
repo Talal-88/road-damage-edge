@@ -2,6 +2,17 @@
 
 Versions follow [Semantic Versioning](https://semver.org/).
 
+## 0.3.0 (2026-12-25)
+
+The detector now finds longitudinal, transverse and alligator cracks.
+
+- Two trained YOLO11n models: a baseline, and a robust one that also saw blur, glare and low light.
+- `rde detect` uses the robust model. It is downloaded on first use and checked before loading.
+- `rde train` trains a model and continues an unfinished run. A Kaggle notebook runs the whole training.
+- `rde evaluate` scores a model on clean photos and nine kinds of poor photos.
+- `rde compare` puts two models side by side as a table or chart.
+- Scores and known limits are in `docs/results.md`.
+
 ## 0.2.0 (2026-12-23)
 
 The road damage dataset is ready for training. The detector still uses general pretrained weights.
