@@ -82,6 +82,14 @@ def build_parser() -> argparse.ArgumentParser:
     add_config_option(learn)
     learn.set_defaults(run=run_learn_familiar)
 
+    test = commands.add_parser(
+        "test-unfamiliar", help="measure how well unfamiliar photos are found"
+    )
+    test.add_argument("memory", type=Path)
+    test.add_argument("output", type=Path, help="JSON file for the scores")
+    add_config_option(test)
+    test.set_defaults(run=run_test_unfamiliar)
+
     corrupt = commands.add_parser("corrupt", help="add blur, glare or low light to an image")
     corrupt.add_argument("image", type=Path)
     corrupt.add_argument("output", type=Path)
@@ -199,6 +207,17 @@ def run_learn_familiar(args: argparse.Namespace) -> None:
     )
     memory.save(args.output)
     print(f"saved {args.output}, {len(training)} photos, limit {memory.limit:.2f}")
+
+
+def run_test_unfamiliar(args: argparse.Namespace) -> None:
+    from road_damage_edge.evaluate import save_result
+    from road_damage_edge.unfamiliar import Memory
+    from road_damage_edge.unfamiliar_score import score, table
+
+    config = load_config(args.config)
+    report = score(config, Memory.load(args.memory, config.model.weights))
+    save_result(report, args.output)
+    print(table(report))
 
 
 def run_corrupt(args: argparse.Namespace) -> None:

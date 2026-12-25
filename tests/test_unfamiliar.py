@@ -1,14 +1,16 @@
+import json
 from dataclasses import replace
 
 import numpy as np
 import pytest
 
 from road_damage_edge import cli
-from road_damage_edge.data.splits import read_split
+from road_damage_edge.data.splits import Row, read_split
 from road_damage_edge.detect import Detector, read_image
 from road_damage_edge.export import export_onnx
 from road_damage_edge.quantize import quantize
 from road_damage_edge.unfamiliar import Memory
+from road_damage_edge.unfamiliar_score import separation, summarize
 
 
 def build(training, validation, neighbours=3, false_alarms=0.1):
@@ -95,3 +97,50 @@ def test_learned_memory_is_used_by_detect(config, tmp_path, capsys):
         capsys.readouterr()
         assert cli.main(["detect", photo, "--config", str(settings)]) == 0
         assert verdict in capsys.readouterr().out
+
+
+def test_separation_is_the_area_under_the_curve():
+    normal = np.array([1.0, 2.0, 3.0, 4.0])
+    assert separation(normal, np.array([5.0, 6.0])) == 1.0
+    assert separation(normal, np.array([0.0])) == 0.0
+    assert separation(normal, normal) == 0.5
+    assert separation(normal, np.array([2.5, 4.0])) == pytest.approx((2 + 3.5) / 8)
+
+
+def test_potholes_are_compared_within_their_country():
+    def row(country, split):
+        return Row("photo.jpg", country, "group", split)
+
+    rows = [row("Japan", "test"), row("Czech", "test"), row("Japan", "new_damage")]
+    rows.append(row("India", "new_place_india"))
+    distances = np.array([0.1, 0.5, 0.3, 0.9])
+    result = summarize(rows, distances, np.zeros(4), limit=0.4)
+
+    assert result["new_damage"]["auroc"] == 0.5  # above the photo from Japan, below the Czech one
+    assert result["new_damage/Japan"]["auroc"] == 1.0
+    assert result["new_place_india"] == {
+        "photos": 1,
+        "flagged": 1.0,
+        "auroc": 1.0,
+        "auroc_low_confidence": 0.5,
+    }
+    assert result["test"] == {"photos": 2, "flagged": 0.5}
+    assert "new_place_india/India" not in result
+
+
+def test_scores_are_saved(config, tmp_path, capsys):
+    settings, memory, output = (tmp_path / name for name in ("c.yaml", "m.npz", "scores.json"))
+    settings.write_text(
+        f"model:\n  weights: {config.model.weights.as_posix()}\n  image_size: 64\n"
+        f"data:\n  root: {config.data.root.as_posix()}\n  seen_countries: [Japan]\n"
+        "  unseen_countries: [India]\nunfamiliar:\n  neighbours: 2\n",
+        encoding="utf-8",
+    )
+    assert cli.main(["learn-familiar", str(memory), "--config", str(settings)]) == 0
+    arguments = ["test-unfamiliar", str(memory), str(output), "--config", str(settings)]
+    assert cli.main(arguments) == 0
+
+    photos = json.loads(output.read_text(encoding="utf-8"))["photos"]
+    # Only the half that was not used to choose the method.
+    assert 0 < photos["new_place_india"]["photos"] < 19
+    assert "| new place india |" in capsys.readouterr().out

@@ -9,7 +9,8 @@ This describes the plan. Parts marked "planned" do not exist yet.
    [results.md](results.md).
 3. **Compression:** export to ONNX and quantize to INT8. See [optimization.md](optimization.md).
 4. **Detection:** run the model on an image. PyTorch and ONNX models both work.
-5. **Unfamiliar inputs (planned):** compare image features with the training data and flag outliers.
+5. **Unfamiliar inputs:** compare image features with the training data and flag outliers. See
+   [unfamiliar.md](unfamiliar.md).
 6. **Review queue (planned):** a person labels the flagged images, which go into the next training set.
 
 ## Decisions
@@ -40,6 +41,7 @@ code when it is loaded, so the download is checked against a fixed SHA-256 first
 - **`corrupt.py`:** simulates motion blur, glare and low light.
 - **`train.py`, `corrupted_data.py`:** train both models and continue unfinished runs.
 - **`evaluate.py`, `compare.py`:** score a model under every condition and compare two of them.
+- **`unfamiliar.py`, `unfamiliar_score.py`:** flag unfamiliar photos and measure how well that works.
 - **`weights.py`:** downloads the published models and checks them.
 - **`data/`:** downloads the dataset, converts labels, groups similar photos, builds the splits and
   checks them.

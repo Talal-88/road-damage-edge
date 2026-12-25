@@ -6,7 +6,8 @@ The goal is a small detector that has been compressed for cheap hardware, tested
 poor-quality images, and able to say "I have not seen this before" instead of guessing.
 
 **Status:** the detector is trained and finds three kinds of cracks: longitudinal, transverse and
-alligator. It can be compressed to INT8. Unfamiliar damage and the demo are still to come.
+alligator. It can be compressed to INT8 and can flag photos of unfamiliar places. The review queue and
+the demo are still to come.
 
 ![The same road, clean and with motion blur](docs/images/detections.jpg)
 
@@ -66,6 +67,20 @@ The time covers the network only. INT8 loses more accuracy on blurred photos. To
 `model.weights` in [configs/default.yaml](configs/default.yaml) to `weights/road-damage-robust-int8.onnx`.
 See [docs/optimization.md](docs/optimization.md) for how the files are made and for all measurements.
 
+### Unfamiliar photos
+
+The model can compare a photo with its training photos and say when they are too different. An AUROC of 0.5
+is guessing and 1.0 is perfect:
+
+| Never seen in training | AUROC |
+|---|---|
+| Roads in India | 0.95 |
+| Drone photos | 0.94 |
+| Potholes | 0.69 |
+
+It notices new places well, but often misses new damage on a familiar road. See
+[docs/unfamiliar.md](docs/unfamiliar.md) for how to turn it on.
+
 ## Dataset
 
 `uv run rde download` and `uv run rde prepare` fetch about 2.65 GB of the RDD2022 road damage dataset
@@ -80,7 +95,7 @@ uv run rde corrupt path\to\photo.jpg outputs\dark.jpg --kind low_light --level 3
 
 ## Planned
 
-- **Unfamiliar damage:** flag it and send it to a review queue for labelling.
+- **Review queue:** collect the flagged photos for labelling and training.
 - **Demo:** a web page to try all of this on your own photo.
 
 See [docs/design.md](docs/design.md) for how the parts fit together.
