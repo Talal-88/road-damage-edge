@@ -30,3 +30,13 @@ quantize:
   # Training photos used to measure the range of values in every layer.
   photos: 64
   seed: 0
+
+unfamiliar:
+  # File made by "rde learn-familiar". Leave empty to skip the check.
+  memory:
+  # Training photos to remember.
+  photos: 3000
+  neighbours: 10
+  # Share of normal photos that may be flagged by mistake.
+  false_alarms: 0.05
+  seed: 0

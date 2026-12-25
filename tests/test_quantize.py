@@ -1,11 +1,14 @@
+from pathlib import Path
+
 import numpy as np
 import onnx
 import pytest
 
 from road_damage_edge import cli
+from road_damage_edge.data.splits import pick_photos, read_split
 from road_damage_edge.detect import Detector
 from road_damage_edge.export import export_onnx
-from road_damage_edge.quantize import pick_photos, quantize, to_input
+from road_damage_edge.quantize import quantize, to_input
 
 
 @pytest.fixture
@@ -32,7 +35,7 @@ def test_int8_model_is_smaller_and_still_runs(config, exported, tmp_path, capsys
 
 
 def test_box_math_and_scores_stay_in_float(config, exported, tmp_path):
-    photos = pick_photos(config.data.root / "splits" / "train.txt", 2, seed=0)
+    photos = pick_photos(read_split(config.data.root, "train"), 2, seed=0)
     quantize(exported, tmp_path / "int8.onnx", photos)
     graph = onnx.load(tmp_path / "int8.onnx").graph
 
@@ -54,7 +57,7 @@ def test_other_architectures_are_rejected(config, exported, tmp_path):
     for node in model.graph.node:
         node.name = node.name.replace("model.23", "model.99")
     onnx.save(model, tmp_path / "other.onnx")
-    photos = pick_photos(config.data.root / "splits" / "train.txt", 2, seed=0)
+    photos = pick_photos(read_split(config.data.root, "train"), 2, seed=0)
     with pytest.raises(ValueError, match="YOLO11"):
         quantize(tmp_path / "other.onnx", tmp_path / "int8.onnx", photos)
 
@@ -68,8 +71,7 @@ def test_network_input_is_rgb_from_zero_to_one():
     np.testing.assert_array_equal(batch[0, :, 0, 0], [0, 0, 1])
 
 
-def test_photo_choice_is_repeatable(tmp_path):
-    names = tmp_path / "train.txt"
-    names.write_text("\n".join(f"{i}.jpg" for i in range(50)), encoding="utf-8")
-    assert pick_photos(names, 5, seed=0) == pick_photos(names, 5, seed=0)
-    assert len(set(pick_photos(names, 80, seed=0))) == 50
+def test_photo_choice_is_repeatable():
+    photos = [Path(f"{i}.jpg") for i in range(50)]
+    assert pick_photos(photos, 5, seed=0) == pick_photos(photos, 5, seed=0)
+    assert len(set(pick_photos(photos, 80, seed=0))) == 50

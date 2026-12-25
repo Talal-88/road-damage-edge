@@ -1,6 +1,5 @@
 """Compress an ONNX model to 8-bit integers."""
 
-import random
 import re
 import tempfile
 from collections.abc import Iterable, Iterator
@@ -24,7 +23,8 @@ from road_damage_edge.detect import read_image
 # - The final box math mixes pixels (0 to 640) with scores (0 to 1). One 8-bit scale for both would
 #   round every score to zero.
 # - The last convolutions produce the scores and box edges, so rounding them hurts the most.
-KEEP_FLOAT = re.compile(r"/model\.23/(?!cv[23]\.)|/model\.23/cv[23]\.\d/cv[23]\.\d\.2/")
+# - The features are an average of a whole layer, so keeping them exact costs nothing.
+KEEP_FLOAT = re.compile(r"/model\.23/(?!cv[23]\.)|/model\.23/cv[23]\.\d/cv[23]\.\d\.2/|/features/")
 
 
 class Photos(CalibrationDataReader):
@@ -48,11 +48,6 @@ def to_input(image: np.ndarray, size: int) -> np.ndarray:
     return (resized[:, :, ::-1].transpose(2, 0, 1)[None] / 255).astype(np.float32)
 
 
-def pick_photos(split_file: Path, count: int, seed: int) -> list[Path]:
-    paths = [Path(line) for line in split_file.read_text(encoding="utf-8").splitlines() if line]
-    return random.Random(seed).sample(paths, min(count, len(paths)))
-
-
 def quantize(model: Path, output: Path, photos: list[Path]) -> None:
     """Write an INT8 version of an ONNX model, calibrated on the given photos."""
     if not photos:
@@ -62,7 +57,7 @@ def quantize(model: Path, output: Path, photos: list[Path]) -> None:
         quant_pre_process(str(model), str(prepared))
         graph = onnx.load(prepared).graph
         keep_float = [node.name for node in graph.node if KEEP_FLOAT.match(node.name)]
-        if not keep_float:
+        if not any(name.startswith("/model.23/") for name in keep_float):
             raise ValueError(f"{model} is not an exported YOLO11 detector")
         network_input = graph.input[0]
         image_size = network_input.type.tensor_type.shape.dim[-1].dim_value
