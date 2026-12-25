@@ -46,7 +46,8 @@ class Detector:
         ensure_weights(config.weights)
         # For its own models, such as yolo11n.pt, Ultralytics does the download.
         config.weights.parent.mkdir(parents=True, exist_ok=True)
-        return cls(YOLO(config.weights), config)
+        # An ONNX file does not say what it is for, so name the task.
+        return cls(YOLO(config.weights, task="detect"), config)
 
     def detect(self, image: np.ndarray) -> list[Detection]:
         """Return the detections in a BGR image, most confident first."""

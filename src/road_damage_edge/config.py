@@ -47,10 +47,17 @@ class TrainConfig(_Section):
     corrupted_share: float = Field(default=0.5, gt=0, le=1)
 
 
+class QuantizeConfig(_Section):
+    # Training photos used to measure the range of values in every layer.
+    photos: int = Field(default=64, gt=0)
+    seed: int = 0
+
+
 class Config(_Section):
     model: ModelConfig
     data: DataConfig = DataConfig()
     train: TrainConfig = TrainConfig()
+    quantize: QuantizeConfig = QuantizeConfig()
 
 
 def load_config(path: Path) -> Config:

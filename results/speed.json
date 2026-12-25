@@ -1,0 +1,55 @@
+{
+  "cpu": "AMD64 Family 25 Model 80 Stepping 0, AuthenticAMD",
+  "system": "Windows-11-10.0.26300-SP0",
+  "image_size": 640,
+  "results": [
+    {
+      "model": "road-damage-robust.pt",
+      "size_mb": 5.52,
+      "threads": 1,
+      "median_ms": 201.2,
+      "p95_ms": 208.4,
+      "runs": 30
+    },
+    {
+      "model": "road-damage-robust.onnx",
+      "size_mb": 10.63,
+      "threads": 1,
+      "median_ms": 151.4,
+      "p95_ms": 159.7,
+      "runs": 30
+    },
+    {
+      "model": "road-damage-robust-int8.onnx",
+      "size_mb": 3.29,
+      "threads": 1,
+      "median_ms": 110.2,
+      "p95_ms": 113.4,
+      "runs": 30
+    },
+    {
+      "model": "road-damage-robust.pt",
+      "size_mb": 5.52,
+      "threads": 8,
+      "median_ms": 66.0,
+      "p95_ms": 73.1,
+      "runs": 30
+    },
+    {
+      "model": "road-damage-robust.onnx",
+      "size_mb": 10.63,
+      "threads": 8,
+      "median_ms": 42.6,
+      "p95_ms": 47.2,
+      "runs": 30
+    },
+    {
+      "model": "road-damage-robust-int8.onnx",
+      "size_mb": 3.29,
+      "threads": 8,
+      "median_ms": 35.7,
+      "p95_ms": 43.3,
+      "runs": 30
+    }
+  ]
+}

@@ -6,7 +6,7 @@ The goal is a small detector that has been compressed for cheap hardware, tested
 poor-quality images, and able to say "I have not seen this before" instead of guessing.
 
 **Status:** the detector is trained and finds three kinds of cracks: longitudinal, transverse and
-alligator. Compression, unfamiliar damage and the demo are still to come.
+alligator. It can be compressed to INT8. Unfamiliar damage and the demo are still to come.
 
 ![The same road, clean and with motion blur](docs/images/detections.jpg)
 
@@ -43,14 +43,27 @@ mAP50 on 1,791 test photos (higher is better). Level 3 is stronger than anything
 
 | Photos | Baseline | Robust (default) |
 |---|---|---|
-| Clean | 0.665 | 0.653 |
-| Motion blur, level 3 | 0.031 | 0.240 |
-| Glare, level 3 | 0.355 | 0.533 |
-| Low light, level 3 | 0.013 | 0.145 |
+| Clean | 0.651 | 0.637 |
+| Motion blur, level 3 | 0.026 | 0.226 |
+| Glare, level 3 | 0.324 | 0.507 |
+| Low light, level 3 | 0.016 | 0.135 |
 
 The model still misses damage, and very dark photos remain a weak spot. See
 [docs/results.md](docs/results.md) for all scores and limits, and [docs/training.md](docs/training.md) to
 train it yourself.
+
+### Compression
+
+The same model in three formats, on a laptop CPU (Ryzen 7 7730U) with one thread:
+
+| Format | Size | Time per photo | mAP50, clean |
+|---|---|---|---|
+| PyTorch | 5.5 MB | 201 ms | 0.637 |
+| ONNX | 10.6 MB | 151 ms | 0.637 |
+| ONNX INT8 | 3.3 MB | 110 ms | 0.623 |
+
+The time covers the network only. INT8 loses more accuracy on blurred photos. See
+[docs/optimization.md](docs/optimization.md) for how to make these files and for all measurements.
 
 ## Dataset
 
@@ -66,7 +79,6 @@ uv run rde corrupt path\to\photo.jpg outputs\dark.jpg --kind low_light --level 3
 
 ## Planned
 
-- **Compression:** compare the original model with ONNX and INT8 versions on size, speed and accuracy.
 - **Unfamiliar damage:** flag it and send it to a review queue for labelling.
 - **Demo:** a web page to try all of this on your own photo.
 

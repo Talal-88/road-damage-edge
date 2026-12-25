@@ -57,6 +57,24 @@ def build_parser() -> argparse.ArgumentParser:
     compare.add_argument("--chart", type=Path, help="also save an SVG chart")
     compare.set_defaults(run=run_compare)
 
+    export = commands.add_parser("export", help="convert a trained model to ONNX")
+    export.add_argument("weights", type=Path)
+    add_config_option(export)
+    export.set_defaults(run=run_export)
+
+    quantize = commands.add_parser("quantize", help="compress an ONNX model to INT8")
+    quantize.add_argument("model", type=Path)
+    quantize.add_argument("output", type=Path)
+    add_config_option(quantize)
+    quantize.set_defaults(run=run_quantize)
+
+    benchmark = commands.add_parser("benchmark", help="measure model size and speed on this CPU")
+    benchmark.add_argument("models", type=Path, nargs="+")
+    benchmark.add_argument("--threads", type=int, nargs="+", default=[1, 8])
+    benchmark.add_argument("--output", type=Path, help="also save the numbers as JSON")
+    add_config_option(benchmark)
+    benchmark.set_defaults(run=run_benchmark)
+
     corrupt = commands.add_parser("corrupt", help="add blur, glare or low light to an image")
     corrupt.add_argument("image", type=Path)
     corrupt.add_argument("output", type=Path)
@@ -125,6 +143,34 @@ def run_compare(args: argparse.Namespace) -> None:
         args.chart.parent.mkdir(parents=True, exist_ok=True)
         args.chart.write_text(chart(pair), encoding="utf-8", newline="\n")
         print(f"saved {args.chart}")
+
+
+def run_export(args: argparse.Namespace) -> None:
+    from road_damage_edge.export import export_onnx
+
+    path = export_onnx(args.weights, load_config(args.config).model.image_size)
+    print(f"saved {path}")
+
+
+def run_quantize(args: argparse.Namespace) -> None:
+    from road_damage_edge.quantize import pick_photos, quantize
+
+    config = load_config(args.config)
+    # Training photos only, so the scores on val and test stay fair.
+    train_split = config.data.root / "splits" / "train.txt"
+    photos = pick_photos(train_split, config.quantize.photos, config.quantize.seed)
+    quantize(args.model, args.output, photos)
+    print(f"saved {args.output}, calibrated on {len(photos)} photos")
+
+
+def run_benchmark(args: argparse.Namespace) -> None:
+    from road_damage_edge.benchmark import benchmark, table
+    from road_damage_edge.evaluate import save_result
+
+    report = benchmark(args.models, load_config(args.config).model.image_size, args.threads)
+    print(table(report))
+    if args.output:
+        save_result(report, args.output)
 
 
 def run_corrupt(args: argparse.Namespace) -> None:

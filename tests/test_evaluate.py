@@ -3,6 +3,7 @@ from pathlib import Path
 
 import numpy as np
 import pytest
+from ultralytics.models.yolo.detect import DetectionValidator
 
 from road_damage_edge import evaluate as module
 from road_damage_edge.corrupt import corrupt
@@ -23,6 +24,20 @@ def test_every_condition_is_scored(config, tmp_path, capsys, monkeypatch):
     assert json.loads((tmp_path / "results" / "a.json").read_text()) == result
     print_result(result)
     assert "low_light_3" in capsys.readouterr().out
+
+
+def test_models_are_scored_at_the_configured_size(config, monkeypatch):
+    monkeypatch.setattr(module, "CONDITIONS", [None, ("glare", 1)])
+    sizes = set()
+    preprocess = DetectionValidator.preprocess
+
+    def spy(self, batch):
+        sizes.add(tuple(batch["img"].shape[2:]))
+        return preprocess(self, batch)
+
+    monkeypatch.setattr(DetectionValidator, "preprocess", spy)
+    evaluate(config, config.model.weights, "test", workers=0)
+    assert sizes == {(64, 64)}
 
 
 def test_all_kinds_and_levels_are_covered():
