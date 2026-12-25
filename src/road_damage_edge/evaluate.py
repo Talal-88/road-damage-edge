@@ -11,6 +11,7 @@ from ultralytics.models.yolo.detect import DetectionValidator
 
 from road_damage_edge.config import Config
 from road_damage_edge.corrupt import CORRUPTIONS, LEVELS, corrupt
+from road_damage_edge.data.labels import CLASS_NAMES
 from road_damage_edge.data.splits import DATASET_FILE
 from road_damage_edge.weights import ensure_weights
 
@@ -45,6 +46,46 @@ def condition_name(condition: tuple[str, int] | None) -> str:
     return "clean" if condition is None else f"{condition[0]}_{condition[1]}"
 
 
+def measure(
+    model: YOLO,
+    dataset: Path,
+    split: str,
+    config: Config,
+    device: str = "cpu",
+    condition: tuple[str, int] | None = None,
+    **overrides,
+) -> dict:
+    """Score a model on one split under one condition."""
+    validator = None  # the standard one
+    if condition:
+        validator = partial(CorruptedValidator, kind=condition[0], level=condition[1])
+    metrics = model.val(
+        validator=validator,
+        data=str(dataset),
+        split=split,
+        imgsz=config.model.image_size,
+        # By default Ultralytics adds a border and scores .pt files at 672 pixels, not 640.
+        # ONNX files cannot do that, so the two would not be comparable.
+        rect=False,
+        batch=config.train.batch,
+        device=device,
+        plots=False,
+        verbose=False,
+        **overrides,
+    )
+    box = metrics.box
+    return {
+        "map50": round(float(box.map50), 4),
+        "map50_95": round(float(box.map), 4),
+        "precision": round(float(box.mp), 4),
+        "recall": round(float(box.mr), 4),
+        "ap50_per_class": {
+            CLASS_NAMES[int(index)]: round(float(ap), 4)
+            for index, ap in zip(box.ap_class_index, box.ap50, strict=True)
+        },
+    }
+
+
 def evaluate(
     config: Config, weights: Path, split: str = "val", device: str = "cpu", **overrides
 ) -> dict:
@@ -53,42 +94,18 @@ def evaluate(
     if not weights.exists():
         raise FileNotFoundError(f"{weights} is missing")
     model = YOLO(weights, task="detect")
-    scores = {}
-    for condition in CONDITIONS:
-        validator = None  # the standard one
-        if condition:
-            validator = partial(CorruptedValidator, kind=condition[0], level=condition[1])
-        metrics = model.val(
-            validator=validator,
-            data=str(config.data.root / DATASET_FILE),
-            split=split,
-            imgsz=config.model.image_size,
-            # By default Ultralytics adds a border and scores .pt files at 672 pixels, not 640.
-            # ONNX files cannot do that, so the two would not be comparable.
-            rect=False,
-            batch=config.train.batch,
-            device=device,
-            plots=False,
-            verbose=False,
-            **overrides,
-        )
-        box = metrics.box
-        scores[condition_name(condition)] = {
-            "map50": round(float(box.map50), 4),
-            "map50_95": round(float(box.map), 4),
-            "precision": round(float(box.mp), 4),
-            "recall": round(float(box.mr), 4),
-            "ap50_per_class": {
-                model.names[int(index)]: round(float(ap), 4)
-                for index, ap in zip(box.ap_class_index, box.ap50, strict=True)
-            },
-        }
+    dataset = config.data.root / DATASET_FILE
     return {
         "weights": weights.name,
         "split": split,
         "photos": len((config.data.root / "splits" / f"{split}.txt").read_text().splitlines()),
         "image_size": config.model.image_size,
-        "scores": scores,
+        "scores": {
+            condition_name(condition): measure(
+                model, dataset, split, config, device, condition, **overrides
+            )
+            for condition in CONDITIONS
+        },
     }
 
 

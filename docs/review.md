@@ -45,3 +45,20 @@ A memory file belongs to one model, so make a new one with `rde learn-familiar` 
 Being unfamiliar is not enough on its own. In a trial on photos from India, 42% of the most unfamiliar
 photos showed damage, the same as random photos. Taking the detector's doubt into account
 raised it to 63%. This trial picked 200 of 2,000 photos, five times, and was used to choose the method.
+
+## Test
+
+The question is whether the chosen photos make a better model than the same number of random ones. India
+plays a new city that the model has never seen:
+
+- Its 7,706 photos, including potholes, are split into a pool and a test half. Photos of the same spot stay
+  on one side.
+- Each time, 2,000 photos of the pool "arrive", and 100 or 300 of them are labelled. The labels come from
+  the dataset.
+- Photos are chosen randomly, by unfamiliarity alone, or by the review queue.
+- Everything is repeated three times with other photos, which gives 18 models.
+- The main score is the mAP50 on the test half over longitudinal cracks, alligator cracks and potholes.
+  Transverse cracks are left out, because India has too few of them. The normal test photos show whether
+  the model forgets.
+
+To repeat it, run [notebooks/kaggle_review.ipynb](../notebooks/kaggle_review.ipynb) on Kaggle.

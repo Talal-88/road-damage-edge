@@ -46,7 +46,8 @@ code when it is loaded, so the download is checked against a fixed SHA-256 first
 - **`train.py`, `corrupted_data.py`:** train both models and continue unfinished runs.
 - **`evaluate.py`, `compare.py`:** score a model under every condition and compare two of them.
 - **`unfamiliar.py`, `unfamiliar_score.py`:** flag unfamiliar photos and measure how well that works.
-- **`review.py`, `retrain.py`:** pick photos for labelling and train on them.
+- **`review.py`, `retrain.py`, `review_score.py`:** pick photos for labelling, train on them and test
+  whether that beats random photos.
 - **`weights.py`:** downloads the published models and checks them.
 - **`data/`:** downloads the dataset, converts labels, groups similar photos, builds the splits and
   checks them.

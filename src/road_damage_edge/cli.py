@@ -104,6 +104,14 @@ def build_parser() -> argparse.ArgumentParser:
     retrain.add_argument("--device", default="cpu", help="cpu, or a GPU number such as 0")
     retrain.set_defaults(run=run_retrain)
 
+    test_queue = commands.add_parser(
+        "test-review", help="test whether the review queue beats random photos"
+    )
+    test_queue.add_argument("output", type=Path, help="JSON file for the scores")
+    add_config_option(test_queue)
+    test_queue.add_argument("--device", default="cpu", help="cpu, or a GPU number such as 0")
+    test_queue.set_defaults(run=run_test_review)
+
     corrupt = commands.add_parser("corrupt", help="add blur, glare or low light to an image")
     corrupt.add_argument("image", type=Path)
     corrupt.add_argument("output", type=Path)
@@ -256,6 +264,12 @@ def run_retrain(args: argparse.Namespace) -> None:
         labelled += done
     weights = retrain(load_config(args.config), args.name, labelled, args.device)
     print(f"new weights: {weights}")
+
+
+def run_test_review(args: argparse.Namespace) -> None:
+    from road_damage_edge.review_score import compare_methods, table
+
+    print(table(compare_methods(load_config(args.config), args.output, args.device)))
 
 
 def run_corrupt(args: argparse.Namespace) -> None:
