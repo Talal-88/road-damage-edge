@@ -63,6 +63,9 @@ def evaluate(
             data=str(config.data.root / DATASET_FILE),
             split=split,
             imgsz=config.model.image_size,
+            # By default Ultralytics adds a border and scores .pt files at 672 pixels, not 640.
+            # ONNX files cannot do that, so the two would not be comparable.
+            rect=False,
             batch=config.train.batch,
             device=device,
             plots=False,

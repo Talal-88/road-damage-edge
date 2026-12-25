@@ -43,10 +43,10 @@ mAP50 on 1,791 test photos (higher is better). Level 3 is stronger than anything
 
 | Photos | Baseline | Robust (default) |
 |---|---|---|
-| Clean | 0.665 | 0.653 |
-| Motion blur, level 3 | 0.031 | 0.240 |
-| Glare, level 3 | 0.355 | 0.533 |
-| Low light, level 3 | 0.013 | 0.145 |
+| Clean | 0.651 | 0.637 |
+| Motion blur, level 3 | 0.026 | 0.226 |
+| Glare, level 3 | 0.324 | 0.507 |
+| Low light, level 3 | 0.016 | 0.135 |
 
 The model still misses damage, and very dark photos remain a weak spot. See
 [docs/results.md](docs/results.md) for all scores and limits, and [docs/training.md](docs/training.md) to
