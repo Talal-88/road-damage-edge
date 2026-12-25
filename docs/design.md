@@ -5,7 +5,8 @@ This describes the plan. Parts marked "planned" do not exist yet.
 ## Flow
 
 1. **Data:** download RDD2022, convert the labels and build fixed splits. See [data.md](data.md).
-2. **Training (planned):** fine-tune YOLO11n on a Kaggle GPU.
+2. **Training:** fine-tune YOLO11n on a Kaggle GPU. See [training.md](training.md) and
+   [results.md](results.md).
 3. **Compression (planned):** export to ONNX and quantize to INT8.
 4. **Detection:** run the model on an image. Today this is the PyTorch model on the CPU.
 5. **Unfamiliar inputs (planned):** compare image features with the training data and flag outliers.
@@ -26,11 +27,20 @@ that look different.
 **CPU build of PyTorch.** The lock file uses it to keep installs small. Training on Kaggle uses
 the GPU build that is already there.
 
+**The robust model is the default.** It is level with the baseline on clean validation photos and better
+on every kind of poor photo.
+
+**Weights come from the GitHub release.** They are too large for the repository. A `.pt` file can run
+code when it is loaded, so the download is checked against a fixed SHA-256 first.
+
 ## Code
 
 - **`config.py`:** loads the YAML settings and rejects unknown or out-of-range values.
 - **`detect.py`:** reads an image, runs the model and draws boxes.
 - **`corrupt.py`:** simulates motion blur, glare and low light.
+- **`train.py`, `corrupted_data.py`:** train both models and continue unfinished runs.
+- **`evaluate.py`, `compare.py`:** score a model under every condition and compare two of them.
+- **`weights.py`:** downloads the published models and checks them.
 - **`data/`:** downloads the dataset, converts labels, groups similar photos, builds the splits and
   checks them.
 - **`cli.py`:** the `rde` command.

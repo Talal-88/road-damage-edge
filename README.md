@@ -5,8 +5,14 @@ Finds damage in road photos on an ordinary CPU, no graphics card needed.
 The goal is a small detector that has been compressed for cheap hardware, tested on
 poor-quality images, and able to say "I have not seen this before" instead of guessing.
 
-**Status:** early. The command below runs a general pretrained YOLO11n, which knows cars and
-people but not road damage. The road damage dataset is ready, and training on it comes next.
+**Status:** the detector is trained and finds three kinds of cracks: longitudinal, transverse and
+alligator. Compression, unfamiliar damage and the demo are still to come.
+
+![The same road, clean and with motion blur](docs/images/detections.jpg)
+
+One test photo where the training for poor conditions helps: the baseline model finds nothing after
+motion blur is added. Photo: `Japan_006156` from
+[RDD2022](https://github.com/sekilab/RoadDamageDetector), CC BY-SA 4.0, with blur and boxes added.
 
 ## Quick start
 
@@ -28,8 +34,23 @@ uv sync
 uv run rde detect path\to\photo.jpg --output outputs\result.jpg
 ```
 
-The first run downloads the model weights (about 5 MB) into `weights/`. Settings such as the
+The first run downloads the trained model (about 5.5 MB) into `weights/`. Settings such as the
 confidence threshold are in [configs/default.yaml](configs/default.yaml).
+
+## Results
+
+mAP50 on 1,791 test photos (higher is better). Level 3 is stronger than anything used in training.
+
+| Photos | Baseline | Robust (default) |
+|---|---|---|
+| Clean | 0.665 | 0.653 |
+| Motion blur, level 3 | 0.031 | 0.240 |
+| Glare, level 3 | 0.355 | 0.533 |
+| Low light, level 3 | 0.013 | 0.145 |
+
+The model still misses damage, and very dark photos remain a weak spot. See
+[docs/results.md](docs/results.md) for all scores and limits, and [docs/training.md](docs/training.md) to
+train it yourself.
 
 ## Dataset
 
@@ -45,8 +66,6 @@ uv run rde corrupt path\to\photo.jpg outputs\dark.jpg --kind low_light --level 3
 
 ## Planned
 
-- **Training:** fine-tune on the prepared data.
-- **Robustness:** measure accuracy under motion blur, glare and low light.
 - **Compression:** compare the original model with ONNX and INT8 versions on size, speed and accuracy.
 - **Unfamiliar damage:** flag it and send it to a review queue for labelling.
 - **Demo:** a web page to try all of this on your own photo.

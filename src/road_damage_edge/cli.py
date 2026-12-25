@@ -14,7 +14,7 @@ def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="rde", description="Road damage detection on a CPU")
     commands = parser.add_subparsers(dest="command", required=True)
 
-    detect = commands.add_parser("detect", help="detect objects in one image")
+    detect = commands.add_parser("detect", help="find road damage in one photo")
     detect.add_argument("image", type=Path)
     add_config_option(detect)
     detect.add_argument("--output", type=Path, help="save a copy of the image with boxes")
@@ -31,6 +31,31 @@ def build_parser() -> argparse.ArgumentParser:
     check = commands.add_parser("check-data", help="check the splits and count the labels")
     add_config_option(check)
     check.set_defaults(run=run_check_data)
+
+    train = commands.add_parser("train", help="train, or continue an unfinished run")
+    train.add_argument("name", help="results go to runs/<name>")
+    add_config_option(train)
+    train.add_argument("--robust", action="store_true", help="add blur, glare and low light")
+    train.add_argument("--device", default="cpu", help="cpu, or a GPU number such as 0")
+    train.add_argument("--max-hours", type=float, help="stop in time and continue later")
+    train.add_argument("--epochs", type=int, help="override the config, for quick tests")
+    train.add_argument("--fraction", type=float, help="share of the photos, for quick tests")
+    train.set_defaults(run=run_train)
+
+    evaluate = commands.add_parser("evaluate", help="score a model on clean and corrupted photos")
+    evaluate.add_argument("weights", type=Path)
+    evaluate.add_argument("output", type=Path, help="JSON file for the scores")
+    add_config_option(evaluate)
+    # Decisions are made on val. The test split is only for the final scores.
+    evaluate.add_argument("--split", choices=["val", "test"], default="val")
+    evaluate.add_argument("--device", default="cpu", help="cpu, or a GPU number such as 0")
+    evaluate.set_defaults(run=run_evaluate)
+
+    compare = commands.add_parser("compare", help="compare two files made by evaluate")
+    compare.add_argument("first", type=Path)
+    compare.add_argument("second", type=Path)
+    compare.add_argument("--chart", type=Path, help="also save an SVG chart")
+    compare.set_defaults(run=run_compare)
 
     corrupt = commands.add_parser("corrupt", help="add blur, glare or low light to an image")
     corrupt.add_argument("image", type=Path)
@@ -65,6 +90,41 @@ def run_check_data(args: argparse.Namespace) -> None:
     print_report(report)
     if report.problems:
         raise ValueError("the splits are not safe to use")
+
+
+def run_train(args: argparse.Namespace) -> None:
+    from road_damage_edge.train import train
+
+    overrides = {"epochs": args.epochs, "fraction": args.fraction}
+    best = train(
+        load_config(args.config),
+        args.name,
+        robust=args.robust,
+        device=args.device,
+        max_hours=args.max_hours,
+        **{key: value for key, value in overrides.items() if value is not None},
+    )
+    if best:
+        print(f"best weights: {best}")
+
+
+def run_evaluate(args: argparse.Namespace) -> None:
+    from road_damage_edge.evaluate import evaluate, print_result, save_result
+
+    result = evaluate(load_config(args.config), args.weights, args.split, args.device)
+    save_result(result, args.output)
+    print_result(result)
+
+
+def run_compare(args: argparse.Namespace) -> None:
+    from road_damage_edge.compare import chart, load_pair, table
+
+    pair = load_pair(args.first, args.second)
+    print(table(pair))
+    if args.chart:
+        args.chart.parent.mkdir(parents=True, exist_ok=True)
+        args.chart.write_text(chart(pair), encoding="utf-8", newline="\n")
+        print(f"saved {args.chart}")
 
 
 def run_corrupt(args: argparse.Namespace) -> None:
