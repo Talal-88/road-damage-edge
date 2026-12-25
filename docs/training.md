@@ -6,7 +6,8 @@ Two versions of the detector are trained, both starting from YOLO11n weights pre
 - **Robust:** the same, but half of the training photos also get motion blur, glare or low light at
   level 1 or 2. Level 3 is never used in training, to test whether the gain carries over.
 
-The settings are in [configs/default.yaml](../configs/default.yaml).
+The settings are in [configs/default.yaml](../configs/default.yaml), and the scores are in
+[results.md](results.md).
 
 ## On Kaggle
 
@@ -22,6 +23,8 @@ number.
 5. If it says that training is not finished, open the notebook again, add the output of the finished
    version with **Add Input**, and repeat step 4. It continues from the last checkpoint.
 6. When it is done, download the output: `runs/` and `road-damage-results.zip`.
+
+Both models and the scoring took 7 hours 11 minutes in one session on a T4.
 
 Set `SESSION_HOURS` below the session limit that Kaggle shows. The notebook stops before the limit,
 because Kaggle may not keep the files of a session that was cut off.

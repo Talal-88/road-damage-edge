@@ -8,6 +8,12 @@ poor-quality images, and able to say "I have not seen this before" instead of gu
 **Status:** the detector is trained and finds three kinds of cracks: longitudinal, transverse and
 alligator. Compression, unfamiliar damage and the demo are still to come.
 
+![The same road, clean and with motion blur](docs/images/detections.jpg)
+
+One test photo where the training for poor conditions helps: the baseline model finds nothing after
+motion blur is added. Photo: `Japan_006156` from
+[RDD2022](https://github.com/sekilab/RoadDamageDetector), CC BY-SA 4.0, with blur and boxes added.
+
 ## Quick start
 
 You need [uv](https://docs.astral.sh/uv/). It installs the right Python version for you.
@@ -30,6 +36,21 @@ uv run rde detect path\to\photo.jpg --output outputs\result.jpg
 
 The first run downloads the trained model (about 5.5 MB) into `weights/`. Settings such as the
 confidence threshold are in [configs/default.yaml](configs/default.yaml).
+
+## Results
+
+mAP50 on 1,791 test photos (higher is better). Level 3 is stronger than anything used in training.
+
+| Photos | Baseline | Robust (default) |
+|---|---|---|
+| Clean | 0.665 | 0.653 |
+| Motion blur, level 3 | 0.031 | 0.240 |
+| Glare, level 3 | 0.355 | 0.533 |
+| Low light, level 3 | 0.013 | 0.145 |
+
+The model still misses damage, and very dark photos remain a weak spot. See
+[docs/results.md](docs/results.md) for all scores and limits, and [docs/training.md](docs/training.md) to
+train it yourself.
 
 ## Dataset
 
