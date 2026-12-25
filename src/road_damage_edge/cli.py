@@ -75,6 +75,21 @@ def build_parser() -> argparse.ArgumentParser:
     add_config_option(benchmark)
     benchmark.set_defaults(run=run_benchmark)
 
+    learn = commands.add_parser(
+        "learn-familiar", help="remember training photos, to notice unfamiliar ones"
+    )
+    learn.add_argument("output", type=Path, help="the memory file to write (.npz)")
+    add_config_option(learn)
+    learn.set_defaults(run=run_learn_familiar)
+
+    test = commands.add_parser(
+        "test-unfamiliar", help="measure how well unfamiliar photos are found"
+    )
+    test.add_argument("memory", type=Path)
+    test.add_argument("output", type=Path, help="JSON file for the scores")
+    add_config_option(test)
+    test.set_defaults(run=run_test_unfamiliar)
+
     corrupt = commands.add_parser("corrupt", help="add blur, glare or low light to an image")
     corrupt.add_argument("image", type=Path)
     corrupt.add_argument("output", type=Path)
@@ -153,12 +168,13 @@ def run_export(args: argparse.Namespace) -> None:
 
 
 def run_quantize(args: argparse.Namespace) -> None:
-    from road_damage_edge.quantize import pick_photos, quantize
+    from road_damage_edge.data.splits import pick_photos, read_split
+    from road_damage_edge.quantize import quantize
 
     config = load_config(args.config)
     # Training photos only, so the scores on val and test stay fair.
-    train_split = config.data.root / "splits" / "train.txt"
-    photos = pick_photos(train_split, config.quantize.photos, config.quantize.seed)
+    training = read_split(config.data.root, "train")
+    photos = pick_photos(training, config.quantize.photos, config.quantize.seed)
     quantize(args.model, args.output, photos)
     print(f"saved {args.output}, calibrated on {len(photos)} photos")
 
@@ -171,6 +187,37 @@ def run_benchmark(args: argparse.Namespace) -> None:
     print(table(report))
     if args.output:
         save_result(report, args.output)
+
+
+def run_learn_familiar(args: argparse.Namespace) -> None:
+    from road_damage_edge.data.splits import pick_photos, read_split
+    from road_damage_edge.detect import Detector
+    from road_damage_edge.unfamiliar import Memory, collect_features, fingerprint
+
+    config = load_config(args.config)
+    settings = config.unfamiliar
+    training = pick_photos(read_split(config.data.root, "train"), settings.photos, settings.seed)
+    detector = Detector.from_config(config.model)
+    memory = Memory.build(
+        collect_features(detector, training),
+        collect_features(detector, read_split(config.data.root, "val")),
+        settings.neighbours,
+        settings.false_alarms,
+        fingerprint(config.model.weights),
+    )
+    memory.save(args.output)
+    print(f"saved {args.output}, {len(training)} photos, limit {memory.limit:.2f}")
+
+
+def run_test_unfamiliar(args: argparse.Namespace) -> None:
+    from road_damage_edge.evaluate import save_result
+    from road_damage_edge.unfamiliar import Memory
+    from road_damage_edge.unfamiliar_score import score, table
+
+    config = load_config(args.config)
+    report = score(config, Memory.load(args.memory, config.model.weights))
+    save_result(report, args.output)
+    print(table(report))
 
 
 def run_corrupt(args: argparse.Namespace) -> None:
@@ -189,12 +236,28 @@ def run_detect(args: argparse.Namespace) -> None:
     from road_damage_edge.detect import Detector, draw, read_image, write_image
 
     image = read_image(args.image)
-    detections = Detector.from_config(config.model).detect(image)
+    detector = Detector.from_config(config.model)
+    memory = None
+    if config.unfamiliar.memory:
+        from road_damage_edge.unfamiliar import Memory
+        from road_damage_edge.weights import ensure_weights
+
+        ensure_weights(config.unfamiliar.memory)
+        memory = Memory.load(config.unfamiliar.memory, config.model.weights)
+        view = detector.look(image)
+        detections = view.detections
+    else:
+        detections = detector.detect(image)
 
     print(f"{len(detections)} detection(s)")
     for detection in detections:
         box = ", ".join(f"{value:.0f}" for value in detection.box)
         print(f"  {detection.label:<16}{detection.confidence:.2f}  [{box}]")
+
+    if memory:
+        distance = float(memory.distance(view.features[None])[0])
+        verdict = "unfamiliar, check it by hand" if distance > memory.limit else "familiar"
+        print(f"photo: {verdict} (distance {distance:.2f}, limit {memory.limit:.2f})")
 
     if args.output:
         write_image(args.output, draw(image, detections))

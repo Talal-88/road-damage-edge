@@ -4,7 +4,14 @@ from ultralytics import YOLO
 
 from road_damage_edge import cli
 from road_damage_edge.config import ModelConfig
-from road_damage_edge.detect import Detection, Detector, draw, read_image, write_image
+from road_damage_edge.detect import (
+    Detection,
+    Detector,
+    draw,
+    mirror_to_square,
+    read_image,
+    write_image,
+)
 
 
 @pytest.fixture(scope="module")
@@ -36,6 +43,24 @@ def test_detections_are_sorted_and_inside_the_image(untrained_model, image):
 
 def test_confidence_threshold_removes_weak_boxes(untrained_model, image):
     assert make_detector(untrained_model, confidence=1.0).detect(image) == []
+
+
+def test_wide_and_tall_photos_are_mirrored_to_a_square(image):
+    wide = mirror_to_square(image)
+    assert wide.shape == (200, 200, 3)
+    np.testing.assert_array_equal(wide[40:160], image)
+    np.testing.assert_array_equal(wide[39], image[1])
+
+    tall = mirror_to_square(image[:, :35])
+    assert tall.shape == (120, 120, 3)
+    np.testing.assert_array_equal(tall[:, 42:77], image[:, :35])
+
+
+def test_features_ignore_the_border_but_boxes_do_not_change(image):
+    detector = make_detector(YOLO("yolo11n.yaml"), confidence=0.0)
+    view = detector.look(image)
+    assert view.detections == detector.detect(image)
+    np.testing.assert_array_equal(view.features, detector.look(mirror_to_square(image)).features)
 
 
 def test_image_round_trip_with_non_ascii_path(tmp_path, image):

@@ -5,10 +5,14 @@ from pathlib import Path
 
 import cv2
 import numpy as np
+import torch
 from ultralytics import YOLO
 
 from road_damage_edge.config import ModelConfig
 from road_damage_edge.weights import ensure_weights
+
+# The last layer before the network starts to look for boxes. Its average describes the whole photo.
+FEATURE_LAYER = 10
 
 
 @dataclass(frozen=True)
@@ -16,6 +20,14 @@ class Detection:
     label: str
     confidence: float
     box: tuple[float, float, float, float]  # x1, y1, x2, y2 in pixels
+
+
+@dataclass(frozen=True)
+class View:
+    """What the network makes of one photo."""
+
+    detections: list[Detection]
+    features: np.ndarray
 
 
 def read_image(path: Path) -> np.ndarray:
@@ -40,6 +52,28 @@ class Detector:
     def __init__(self, model: YOLO, config: ModelConfig):
         self.model = model
         self.config = config
+        self._features: torch.Tensor | None = None
+        if isinstance(model.model, torch.nn.Module):
+            # Ultralytics copies the model. A bound method would be copied with it, and the features
+            # would end up in the copy. A lambda is not copied.
+            model.model.model[FEATURE_LAYER].register_forward_hook(
+                lambda module, inputs, output: self._keep(output.mean((2, 3)))
+            )
+        else:
+            model.add_callback("on_predict_start", self._watch_onnx)
+
+    def _keep(self, features: torch.Tensor | None) -> None:
+        self._features = features
+
+    def _watch_onnx(self, predictor) -> None:
+        # Ultralytics opens the file on the first photo and then keeps it open.
+        if not predictor.model._forward_hooks:
+            # "rde export" adds the features as a second output.
+            predictor.model.register_forward_hook(
+                lambda module, inputs, outputs: self._keep(
+                    outputs[1] if isinstance(outputs, list | tuple) else None
+                )
+            )
 
     @classmethod
     def from_config(cls, config: ModelConfig) -> "Detector":
@@ -51,6 +85,24 @@ class Detector:
 
     def detect(self, image: np.ndarray) -> list[Detection]:
         """Return the detections in a BGR image, most confident first."""
+        return self._run(image)
+
+    def look(self, image: np.ndarray) -> View:
+        """Return the detections and the features.
+
+        A square photo needs one run of the network, others need a second one. All training photos
+        are square, so the grey border that Ultralytics adds makes other photos look unfamiliar.
+        """
+        detections = self._run(image)
+        if image.shape[0] != image.shape[1]:
+            self._run(mirror_to_square(image))
+        if self._features is None:
+            raise ValueError(
+                f"{self.config.weights} has no features output, export it again with 'rde export'"
+            )
+        return View(detections, self._features.flatten().cpu().numpy().copy())
+
+    def _run(self, image: np.ndarray) -> list[Detection]:
         result = self.model.predict(
             image,
             imgsz=self.config.image_size,
@@ -67,6 +119,15 @@ class Detector:
             )
         ]
         return sorted(detections, key=lambda d: d.confidence, reverse=True)
+
+
+def mirror_to_square(image: np.ndarray) -> np.ndarray:
+    """Fill the missing area with a mirror image of the photo."""
+    height, width = image.shape[:2]
+    down, right = max(width - height, 0), max(height - width, 0)
+    return cv2.copyMakeBorder(
+        image, down // 2, down - down // 2, right // 2, right - right // 2, cv2.BORDER_REFLECT_101
+    )
 
 
 def draw(image: np.ndarray, detections: list[Detection]) -> np.ndarray:

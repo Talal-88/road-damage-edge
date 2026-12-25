@@ -111,3 +111,15 @@ def read_manifest(root: Path) -> list[Row]:
         raise FileNotFoundError(f"{path} is missing, run 'rde prepare' first")
     with path.open(encoding="utf-8", newline="") as file:
         return [Row(**row) for row in csv.DictReader(file)]
+
+
+def read_split(root: Path, split: str) -> list[Path]:
+    """The photos of one split."""
+    path = root / "splits" / f"{split}.txt"
+    if not path.exists():
+        raise FileNotFoundError(f"{path} is missing, run 'rde prepare' first")
+    return [Path(line) for line in path.read_text(encoding="utf-8").splitlines() if line]
+
+
+def pick_photos(photos: list[Path], count: int, seed: int) -> list[Path]:
+    return random.Random(seed).sample(photos, min(count, len(photos)))

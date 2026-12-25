@@ -53,11 +53,23 @@ class QuantizeConfig(_Section):
     seed: int = 0
 
 
+class UnfamiliarConfig(_Section):
+    # Made by "rde learn-familiar". Leave empty to skip the check.
+    memory: Path | None = None
+    # Training photos to remember.
+    photos: int = Field(default=3000, gt=0)
+    neighbours: int = Field(default=10, gt=0)
+    # Share of normal photos that may be flagged by mistake.
+    false_alarms: float = Field(default=0.05, gt=0, lt=1)
+    seed: int = 0
+
+
 class Config(_Section):
     model: ModelConfig
     data: DataConfig = DataConfig()
     train: TrainConfig = TrainConfig()
     quantize: QuantizeConfig = QuantizeConfig()
+    unfamiliar: UnfamiliarConfig = UnfamiliarConfig()
 
 
 def load_config(path: Path) -> Config:

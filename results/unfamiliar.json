@@ -1,0 +1,68 @@
+{
+  "weights": "road-damage-robust.pt",
+  "limit": 0.4517,
+  "photos": {
+    "new_place_china_drone": {
+      "photos": 1182,
+      "flagged": 0.709,
+      "auroc": 0.937,
+      "auroc_low_confidence": 0.616
+    },
+    "new_damage": {
+      "photos": 914,
+      "flagged": 0.179,
+      "auroc": 0.693,
+      "auroc_low_confidence": 0.506
+    },
+    "new_damage/China_MotorBike": {
+      "photos": 68,
+      "flagged": 0.221,
+      "auroc": 0.857,
+      "auroc_low_confidence": 0.756
+    },
+    "test": {
+      "photos": 1791,
+      "flagged": 0.043
+    },
+    "test/China_MotorBike": {
+      "photos": 177,
+      "flagged": 0.011
+    },
+    "new_damage/Czech": {
+      "photos": 86,
+      "flagged": 0.0,
+      "auroc": 0.625,
+      "auroc_low_confidence": 0.344
+    },
+    "test/Czech": {
+      "photos": 249,
+      "flagged": 0.0
+    },
+    "new_place_india": {
+      "photos": 3047,
+      "flagged": 0.682,
+      "auroc": 0.953,
+      "auroc_low_confidence": 0.836
+    },
+    "test/Japan": {
+      "photos": 911,
+      "flagged": 0.076
+    },
+    "new_damage/Japan": {
+      "photos": 695,
+      "flagged": 0.209,
+      "auroc": 0.648,
+      "auroc_low_confidence": 0.426
+    },
+    "test/United_States": {
+      "photos": 454,
+      "flagged": 0.013
+    },
+    "new_damage/United_States": {
+      "photos": 65,
+      "flagged": 0.062,
+      "auroc": 0.588,
+      "auroc_low_confidence": 0.655
+    }
+  }
+}
