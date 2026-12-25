@@ -48,3 +48,11 @@ uv run rde evaluate runs\robust\weights\best.pt results\robust_val.json --split 
 
 This measures mAP on clean photos and on all nine corruptions. Every model sees exactly the same
 corrupted photos. Decisions are made on `val`, and `test` is only used for the final scores.
+
+To compare two score files of the same split, and optionally draw a chart:
+
+```powershell
+uv run rde compare results\baseline_test.json results\robust_test.json --chart docs\images\robustness.svg
+```
+
+The scores of the published models are in [results/](../results).

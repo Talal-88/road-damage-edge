@@ -51,6 +51,12 @@ def build_parser() -> argparse.ArgumentParser:
     evaluate.add_argument("--device", default="cpu", help="cpu, or a GPU number such as 0")
     evaluate.set_defaults(run=run_evaluate)
 
+    compare = commands.add_parser("compare", help="compare two files made by evaluate")
+    compare.add_argument("first", type=Path)
+    compare.add_argument("second", type=Path)
+    compare.add_argument("--chart", type=Path, help="also save an SVG chart")
+    compare.set_defaults(run=run_compare)
+
     corrupt = commands.add_parser("corrupt", help="add blur, glare or low light to an image")
     corrupt.add_argument("image", type=Path)
     corrupt.add_argument("output", type=Path)
@@ -108,6 +114,17 @@ def run_evaluate(args: argparse.Namespace) -> None:
     result = evaluate(load_config(args.config), args.weights, args.split, args.device)
     save_result(result, args.output)
     print_result(result)
+
+
+def run_compare(args: argparse.Namespace) -> None:
+    from road_damage_edge.compare import chart, load_pair, table
+
+    pair = load_pair(args.first, args.second)
+    print(table(pair))
+    if args.chart:
+        args.chart.parent.mkdir(parents=True, exist_ok=True)
+        args.chart.write_text(chart(pair), encoding="utf-8", newline="\n")
+        print(f"saved {args.chart}")
 
 
 def run_corrupt(args: argparse.Namespace) -> None:
