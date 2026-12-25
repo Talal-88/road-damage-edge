@@ -75,7 +75,10 @@ class Memory:
                 str(data["model"]),
             )
         if memory.model != fingerprint(weights):
-            raise ValueError(f"{path} was made with a different model than {weights}")
+            raise ValueError(
+                f"{path} was made with a different model than {weights}. Set unfamiliar.memory to "
+                "the file for this model, or leave it empty to skip the check"
+            )
         return memory
 
 

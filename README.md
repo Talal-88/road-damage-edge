@@ -35,8 +35,8 @@ uv sync
 uv run rde detect path\to\photo.jpg --output outputs\result.jpg
 ```
 
-The first run downloads the trained model (about 5.5 MB) into `weights/`. Settings such as the
-confidence threshold are in [configs/default.yaml](configs/default.yaml).
+The first run downloads the trained model and its memory of training photos (about 7 MB) into `weights/`.
+Settings such as the confidence threshold are in [configs/default.yaml](configs/default.yaml).
 
 ## Results
 
@@ -63,14 +63,15 @@ The same model in three formats, on a laptop CPU (Ryzen 7 7730U) with one thread
 | ONNX | 10.6 MB | 151 ms | 0.637 |
 | ONNX INT8 | 3.3 MB | 110 ms | 0.623 |
 
-The time covers the network only. INT8 loses more accuracy on blurred photos. To use it, set
-`model.weights` in [configs/default.yaml](configs/default.yaml) to `weights/road-damage-robust-int8.onnx`.
-See [docs/optimization.md](docs/optimization.md) for how the files are made and for all measurements.
+The time covers the network only. INT8 loses more accuracy on blurred photos. To use it, change two settings
+in [configs/default.yaml](configs/default.yaml): `model.weights` to `weights/road-damage-robust-int8.onnx`
+and `unfamiliar.memory` to `weights/road-damage-robust-int8-memory.npz`. See
+[docs/optimization.md](docs/optimization.md) for how the files are made and for all measurements.
 
 ### Unfamiliar photos
 
-The model can compare a photo with its training photos and say when they are too different. An AUROC of 0.5
-is guessing and 1.0 is perfect:
+`rde detect` also compares the photo with the training photos and says when it is too different. An AUROC
+of 0.5 is guessing and 1.0 is perfect:
 
 | Never seen in training | AUROC |
 |---|---|
@@ -79,7 +80,7 @@ is guessing and 1.0 is perfect:
 | Potholes | 0.69 |
 
 It notices new places well, but often misses new damage on a familiar road. See
-[docs/unfamiliar.md](docs/unfamiliar.md) for how to turn it on.
+[docs/unfamiliar.md](docs/unfamiliar.md) for how it works, its limits and how to turn it off.
 
 ## Dataset
 
