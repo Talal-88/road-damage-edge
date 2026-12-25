@@ -50,3 +50,35 @@ Measured on a laptop with an AMD Ryzen 7 7730U (8 cores, no VNNI), Windows 11, p
 - **Spread:** with 8 threads, INT8 took 35 to 40 ms in three measurements. The lead over plain ONNX is
   small there, and clearer with one thread.
 - **Other computers:** a CPU with VNNI should gain more from INT8. That has not been measured.
+
+## Accuracy
+
+mAP50 of the robust model on the 1,791 test photos, before and after compression:
+
+| Photos | Original | INT8 | Change |
+|---|---|---|---|
+| clean | 0.637 | 0.623 | -0.014 |
+| motion blur 1 | 0.516 | 0.482 | -0.035 |
+| motion blur 2 | 0.413 | 0.344 | -0.069 |
+| motion blur 3 | 0.226 | 0.177 | -0.049 |
+| glare 1 | 0.627 | 0.613 | -0.014 |
+| glare 2 | 0.609 | 0.583 | -0.026 |
+| glare 3 | 0.507 | 0.459 | -0.048 |
+| low light 1 | 0.619 | 0.599 | -0.020 |
+| low light 2 | 0.468 | 0.449 | -0.018 |
+| low light 3 | 0.135 | 0.127 | -0.009 |
+
+- **ONNX without compression loses nothing.** On clean test photos it scores 0.637, the same as PyTorch.
+- **Clean photos and low light:** INT8 loses 0.02 or less.
+- **Blur and strong glare:** INT8 loses more, up to 0.069. It still scores far above the uncompressed
+  baseline model, for example 0.344 against 0.094 on level 2 motion blur.
+
+To repeat it (the choices above were made on validation photos, which `--split val` scores):
+
+```powershell
+uv run rde evaluate weights\road-damage-robust-int8.onnx results\robust-int8_test.json --split test
+```
+
+```powershell
+uv run rde compare results\robust_test.json results\robust-int8_test.json
+```

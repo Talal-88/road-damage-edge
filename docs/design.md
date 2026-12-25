@@ -7,8 +7,8 @@ This describes the plan. Parts marked "planned" do not exist yet.
 1. **Data:** download RDD2022, convert the labels and build fixed splits. See [data.md](data.md).
 2. **Training:** fine-tune YOLO11n on a Kaggle GPU. See [training.md](training.md) and
    [results.md](results.md).
-3. **Compression (planned):** export to ONNX and quantize to INT8.
-4. **Detection:** run the model on an image. Today this is the PyTorch model on the CPU.
+3. **Compression:** export to ONNX and quantize to INT8. See [optimization.md](optimization.md).
+4. **Detection:** run the model on an image. PyTorch and ONNX models both work.
 5. **Unfamiliar inputs (planned):** compare image features with the training data and flag outliers.
 6. **Review queue (planned):** a person labels the flagged images, which go into the next training set.
 
