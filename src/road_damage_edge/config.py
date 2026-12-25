@@ -64,12 +64,20 @@ class UnfamiliarConfig(_Section):
     seed: int = 0
 
 
+class RetrainConfig(_Section):
+    # Old training photos that are mixed in, so the model does not forget them.
+    old_photos: int = Field(default=1000, ge=0)
+    epochs: int = Field(default=30, gt=0)
+    seed: int = 0
+
+
 class Config(_Section):
     model: ModelConfig
     data: DataConfig = DataConfig()
     train: TrainConfig = TrainConfig()
     quantize: QuantizeConfig = QuantizeConfig()
     unfamiliar: UnfamiliarConfig = UnfamiliarConfig()
+    retrain: RetrainConfig = RetrainConfig()
 
 
 def load_config(path: Path) -> Config:

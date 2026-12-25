@@ -45,6 +45,7 @@ def train(
     device: str = "cpu",
     max_hours: float | None = None,
     runs: Path = Path("runs"),
+    dataset: Path | None = None,
     **overrides,
 ) -> Path | None:
     """Train, or continue an unfinished run with the same name.
@@ -53,7 +54,7 @@ def train(
     continued stays robust or not, whatever `robust` says. Returns the best weights, or None if the
     time ran out first.
     """
-    dataset = config.data.root / DATASET_FILE
+    dataset = dataset or config.data.root / DATASET_FILE
     if not dataset.exists():
         raise FileNotFoundError(f"{dataset} is missing, run 'rde prepare' first")
 
@@ -76,7 +77,7 @@ def train(
         notes.write_text(json.dumps(robust))
         settings |= {
             "project": str(folder.parent),
-            "name": name,
+            "name": folder.name,
             "exist_ok": True,
             "imgsz": config.model.image_size,
             "epochs": config.train.epochs,

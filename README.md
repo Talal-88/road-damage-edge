@@ -6,8 +6,8 @@ The goal is a small detector that has been compressed for cheap hardware, tested
 poor-quality images, and able to say "I have not seen this before" instead of guessing.
 
 **Status:** the detector is trained and finds three kinds of cracks: longitudinal, transverse and
-alligator. It can be compressed to INT8 and can flag photos of unfamiliar places. The review queue and
-the demo are still to come.
+alligator. It can be compressed to INT8, flag photos of unfamiliar places and pick the photos most worth
+labelling. The demo is still to come.
 
 ![The same road, clean and with motion blur](docs/images/detections.jpg)
 
@@ -82,6 +82,17 @@ of 0.5 is guessing and 1.0 is perfect:
 It notices new places well, but often misses new damage on a familiar road. See
 [docs/unfamiliar.md](docs/unfamiliar.md) for how it works, its limits and how to turn it off.
 
+### Review queue
+
+`rde review` goes through a folder and picks a varied set of photos that the detector is unsure about.
+After you have labelled them, `rde retrain` trains the model further:
+
+```powershell
+uv run rde review path\to\photos outputs\queue --count 100
+```
+
+See [docs/review.md](docs/review.md) for all steps and how the photos are chosen.
+
 ## Dataset
 
 `uv run rde download` and `uv run rde prepare` fetch about 2.65 GB of the RDD2022 road damage dataset
@@ -96,7 +107,6 @@ uv run rde corrupt path\to\photo.jpg outputs\dark.jpg --kind low_light --level 3
 
 ## Planned
 
-- **Review queue:** collect the flagged photos for labelling and training.
 - **Demo:** a web page to try all of this on your own photo.
 
 See [docs/design.md](docs/design.md) for how the parts fit together.

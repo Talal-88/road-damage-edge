@@ -90,6 +90,20 @@ def build_parser() -> argparse.ArgumentParser:
     add_config_option(test)
     test.set_defaults(run=run_test_unfamiliar)
 
+    review = commands.add_parser("review", help="pick photos from a folder that need labelling")
+    review.add_argument("photos", type=Path, help="folder with photos")
+    review.add_argument("queue", type=Path, help="new folder for the chosen photos")
+    review.add_argument("--count", type=int, default=100)
+    add_config_option(review)
+    review.set_defaults(run=run_review)
+
+    retrain = commands.add_parser("retrain", help="train the model further on labelled queues")
+    retrain.add_argument("name", help="results go to runs/<name>")
+    retrain.add_argument("queues", type=Path, nargs="+")
+    add_config_option(retrain)
+    retrain.add_argument("--device", default="cpu", help="cpu, or a GPU number such as 0")
+    retrain.set_defaults(run=run_retrain)
+
     corrupt = commands.add_parser("corrupt", help="add blur, glare or low light to an image")
     corrupt.add_argument("image", type=Path)
     corrupt.add_argument("output", type=Path)
@@ -220,6 +234,30 @@ def run_test_unfamiliar(args: argparse.Namespace) -> None:
     print(table(report))
 
 
+def run_review(args: argparse.Namespace) -> None:
+    from road_damage_edge.review import choose, find_images, look_at, write_queue
+
+    config = load_config(args.config)
+    looks = look_at(config, find_images(args.photos))
+    chosen = choose(looks, args.count)
+    write_queue(looks, chosen, args.queue, config.model.confidence)
+    print(f"{len(looks.photos)} photos, {looks.unfamiliar.sum()} unfamiliar")
+    print(f"saved {len(chosen)} photos to {args.queue}")
+
+
+def run_retrain(args: argparse.Namespace) -> None:
+    from road_damage_edge.retrain import retrain
+    from road_damage_edge.review import read_labelled
+
+    labelled = []
+    for queue in args.queues:
+        done, open_photos = read_labelled(queue)
+        print(f"{queue}: {len(done)} labelled, {open_photos} without a label file are skipped")
+        labelled += done
+    weights = retrain(load_config(args.config), args.name, labelled, args.device)
+    print(f"new weights: {weights}")
+
+
 def run_corrupt(args: argparse.Namespace) -> None:
     from road_damage_edge.corrupt import corrupt
     from road_damage_edge.detect import read_image, write_image
@@ -240,10 +278,8 @@ def run_detect(args: argparse.Namespace) -> None:
     memory = None
     if config.unfamiliar.memory:
         from road_damage_edge.unfamiliar import Memory
-        from road_damage_edge.weights import ensure_weights
 
-        ensure_weights(config.unfamiliar.memory)
-        memory = Memory.load(config.unfamiliar.memory, config.model.weights)
+        memory = Memory.fetch(config.unfamiliar.memory, config.model.weights)
         view = detector.look(image)
         detections = view.detections
     else:
