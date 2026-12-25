@@ -2,6 +2,18 @@
 
 Versions follow [Semantic Versioning](https://semver.org/).
 
+## 0.5.0 (2026-12-25)
+
+`rde detect` now says when a photo looks unlike the training photos.
+
+- The check is on by default. It finds new places well, but misses most potholes.
+- When you change `model.weights`, change `unfamiliar.memory` too, or leave it empty to skip the check.
+- `rde learn-familiar` makes the memory file for your own model, and `rde test-unfamiliar` scores it.
+- The ONNX files are new because they also return image features. The boxes are the same. Delete the 0.4.0
+  ones from `weights/` to get them.
+- Photos that are not square take about twice as long while the check is on.
+- Scores and limits are in `docs/unfamiliar.md`.
+
 ## 0.4.0 (2026-12-25)
 
 The model can be compressed to a third of its ONNX size. PyTorch stays the default.

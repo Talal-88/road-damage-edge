@@ -1,4 +1,4 @@
-"""Fetch the published road damage models."""
+"""Fetch the published models and memory files."""
 
 import hashlib
 import shutil
@@ -6,14 +6,20 @@ import urllib.request
 from http.client import HTTPException
 from pathlib import Path
 
-RELEASE_URL = "https://github.com/Talal-88/road-damage-edge/releases/download/v0.4.0"
+RELEASE_URL = "https://github.com/Talal-88/road-damage-edge/releases/download/v0.5.0"
 # Loading a .pt file can run code, so only accept the exact files that were published.
 PUBLISHED = {
     "road-damage-baseline.pt": "9159c33f78f00c86022ce849db4bc73ed1e6594e5ccfc46e4c16529cc686cda0",
     "road-damage-robust.pt": "acc018414a98384071af822c9408cb681d552bb217523751fa3de8456c4b35c1",
-    "road-damage-robust.onnx": "0fe7e7fa6fbff1ea1dea5360a9779b5272732fb61229edbefca7a87a59b9fce6",
+    "road-damage-robust.onnx": "23cd296f9abef3a048c7f6ad0d0b2eb3c83309123a69f206cfc71a23d6177220",
     "road-damage-robust-int8.onnx": (
-        "1c38e2296cadaf0f87c2e19230d57ddc13d566ac88ee5f09ee5766c495f6f595"
+        "f0a1249de0f270b4b40225aae32995723d212ecacdf85653374422fd43ef571a"
+    ),
+    "road-damage-robust-memory.npz": (
+        "b2da3f9f95df59dbd6d93c36d67da4b6d9352354f6c37b851baea9b1c0b6e33b"
+    ),
+    "road-damage-robust-int8-memory.npz": (
+        "724ca0155d828e4296db45f829886d770262cc3165c5b7fae8028ff1493904ea"
     ),
 }
 

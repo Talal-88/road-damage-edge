@@ -1,7 +1,7 @@
 model:
   # Downloaded from the GitHub release on first use. The others are
   # road-damage-robust-int8.onnx (smaller and faster), road-damage-robust.onnx and
-  # road-damage-baseline.pt.
+  # road-damage-baseline.pt. When you change this, change unfamiliar.memory too.
   weights: weights/road-damage-robust.pt
   image_size: 640
   confidence: 0.25
@@ -32,8 +32,10 @@ quantize:
   seed: 0
 
 unfamiliar:
-  # File made by "rde learn-familiar". Leave empty to skip the check.
-  memory:
+  # Must belong to the model above. Downloaded on first use. For road-damage-robust-int8.onnx use
+  # road-damage-robust-int8-memory.npz. For other models run "rde learn-familiar", or leave this
+  # empty to skip the check.
+  memory: weights/road-damage-robust-memory.npz
   # Training photos to remember.
   photos: 3000
   neighbours: 10

@@ -1,8 +1,9 @@
 # Optimization
 
 The finished files are part of the release. To use the compressed model, set `model.weights` in
-[configs/default.yaml](../configs/default.yaml) to `weights/road-damage-robust-int8.onnx`. It is
-downloaded on first use. The steps below show how the files were made.
+[configs/default.yaml](../configs/default.yaml) to `weights/road-damage-robust-int8.onnx` and
+`unfamiliar.memory` to `weights/road-damage-robust-int8-memory.npz`. Both are downloaded on first use. The
+steps below show how the files were made.
 
 ## ONNX
 

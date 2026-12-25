@@ -5,16 +5,24 @@ photo with the training photos and says when they are too different.
 
 ## Use
 
+`rde detect` adds a line such as `photo: familiar (distance 0.31, limit 0.45)`. To turn this off, leave
+`unfamiliar.memory` empty in [configs/default.yaml](../configs/default.yaml).
+
+A memory file belongs to one model file, and using it with another one is refused. Two are published and
+downloaded on first use:
+
+| `model.weights` | `unfamiliar.memory` |
+|---|---|
+| `weights/road-damage-robust.pt` | `weights/road-damage-robust-memory.npz` |
+| `weights/road-damage-robust-int8.onnx` | `weights/road-damage-robust-int8-memory.npz` |
+
+For any other model, make your own. This needs the prepared dataset and takes about 6 minutes on a laptop:
+
 ```powershell
-uv run rde learn-familiar weights\road-damage-robust-memory.npz
+uv run rde learn-familiar weights\my-memory.npz
 ```
 
-This needs the prepared dataset and takes about 6 minutes on a laptop. Then set `unfamiliar.memory` in
-[configs/default.yaml](../configs/default.yaml) to that file. `rde detect` now adds a line such as
-`photo: familiar (distance 0.31, limit 0.45)`.
-
-A memory file belongs to one model file. Using it with another one is refused. ONNX files from v0.4.0 do not
-return features, so export them again with `rde export`.
+ONNX files from v0.4.0 do not return features. Delete them from `weights/` to get the new ones.
 
 ## How it works
 
