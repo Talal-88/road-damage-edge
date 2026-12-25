@@ -10,3 +10,21 @@ This writes `weights\road-damage-robust.onnx`. To use it, set `model.weights` to
 [configs/default.yaml](../configs/default.yaml). ONNX Runtime then runs the network instead of PyTorch.
 
 The input size is fixed at 640 x 640 and photos are processed one at a time, which suits a CPU.
+
+## INT8
+
+```powershell
+uv run rde quantize weights\road-damage-robust.onnx weights\road-damage-robust-int8.onnx
+```
+
+This stores most numbers in 8 bits instead of 32. It needs the prepared dataset, because 64 training
+photos are used to measure the range of values in every layer. Validation and test photos are never used.
+
+Two choices matter:
+
+- **The last layers stay in float.** The final box math mixes pixel positions (0 to 640) with scores
+  (0 to 1). With one 8-bit scale for both, every score would round to zero.
+- **Weights use 7 bits of range.** CPUs without VNNI instructions add pairs of 8-bit products in 16 bits,
+  which can overflow. In a trial on such a CPU, with the last layers compressed too, 8-bit weights scored
+  0.579 mAP50 on 300 validation photos and 7-bit weights 0.652. The uncompressed model scored 0.662. The
+  overflow gives no error, only worse detections.

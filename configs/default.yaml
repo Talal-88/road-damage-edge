@@ -23,3 +23,8 @@ train:
   seed: 0
   # Share of the training photos that get blur, glare or low light. Used by robust runs only.
   corrupted_share: 0.5
+
+quantize:
+  # Training photos used to measure the range of values in every layer.
+  photos: 64
+  seed: 0

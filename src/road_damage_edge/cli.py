@@ -62,6 +62,12 @@ def build_parser() -> argparse.ArgumentParser:
     add_config_option(export)
     export.set_defaults(run=run_export)
 
+    quantize = commands.add_parser("quantize", help="compress an ONNX model to INT8")
+    quantize.add_argument("model", type=Path)
+    quantize.add_argument("output", type=Path)
+    add_config_option(quantize)
+    quantize.set_defaults(run=run_quantize)
+
     corrupt = commands.add_parser("corrupt", help="add blur, glare or low light to an image")
     corrupt.add_argument("image", type=Path)
     corrupt.add_argument("output", type=Path)
@@ -137,6 +143,17 @@ def run_export(args: argparse.Namespace) -> None:
 
     path = export_onnx(args.weights, load_config(args.config).model.image_size)
     print(f"saved {path}")
+
+
+def run_quantize(args: argparse.Namespace) -> None:
+    from road_damage_edge.quantize import pick_photos, quantize
+
+    config = load_config(args.config)
+    # Training photos only, so the scores on val and test stay fair.
+    train_split = config.data.root / "splits" / "train.txt"
+    photos = pick_photos(train_split, config.quantize.photos, config.quantize.seed)
+    quantize(args.model, args.output, photos)
+    print(f"saved {args.output}, calibrated on {len(photos)} photos")
 
 
 def run_corrupt(args: argparse.Namespace) -> None:
