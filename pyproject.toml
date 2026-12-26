@@ -1,6 +1,6 @@
 [project]
 name = "road-damage-edge"
-version = "0.5.0"
+version = "0.6.0"
 description = "Road damage detection on ordinary CPUs, with a review queue for unfamiliar damage"
 readme = "README.md"
 requires-python = ">=3.12,<3.13"
