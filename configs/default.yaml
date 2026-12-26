@@ -42,3 +42,9 @@ unfamiliar:
   # Share of normal photos that may be flagged by mistake.
   false_alarms: 0.05
   seed: 0
+
+retrain:
+  # Old training photos that are mixed in with the new ones, so the model forgets less.
+  old_photos: 1000
+  epochs: 30
+  seed: 0

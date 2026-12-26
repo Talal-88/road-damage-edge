@@ -1,6 +1,6 @@
 # Design
 
-This describes the plan. Parts marked "planned" do not exist yet.
+The parts of the project and why they are the way they are.
 
 ## Flow
 
@@ -11,7 +11,8 @@ This describes the plan. Parts marked "planned" do not exist yet.
 4. **Detection:** run the model on an image. PyTorch and ONNX models both work.
 5. **Unfamiliar inputs:** compare image features with the training data and flag outliers. See
    [unfamiliar.md](unfamiliar.md).
-6. **Review queue (planned):** a person labels the flagged images, which go into the next training set.
+6. **Review queue:** pick the photos most worth labelling, and train the model further on them. See
+   [review.md](review.md).
 
 ## Decisions
 
@@ -31,6 +32,9 @@ the GPU build that is already there.
 **The robust model is the default.** It is level with the baseline on clean validation photos and better
 on every kind of poor photo.
 
+**A photo without a label file is not checked.** The review queue never treats the detector's own boxes
+as labels. Otherwise the model would learn from its own mistakes.
+
 **Weights come from the GitHub release.** They are too large for the repository. A `.pt` file can run
 code when it is loaded, so the download is checked against a fixed SHA-256 first.
 
@@ -42,6 +46,8 @@ code when it is loaded, so the download is checked against a fixed SHA-256 first
 - **`train.py`, `corrupted_data.py`:** train both models and continue unfinished runs.
 - **`evaluate.py`, `compare.py`:** score a model under every condition and compare two of them.
 - **`unfamiliar.py`, `unfamiliar_score.py`:** flag unfamiliar photos and measure how well that works.
+- **`review.py`, `retrain.py`, `review_score.py`:** pick photos for labelling, train on them and test
+  whether that beats random photos.
 - **`weights.py`:** downloads the published models and checks them.
 - **`data/`:** downloads the dataset, converts labels, groups similar photos, builds the splits and
   checks them.

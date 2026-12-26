@@ -8,6 +8,7 @@ from pathlib import Path
 import numpy as np
 
 from road_damage_edge.detect import Detector, read_image
+from road_damage_edge.weights import ensure_weights
 
 
 @dataclass(frozen=True)
@@ -44,8 +45,12 @@ class Memory:
 
         This uses the last of the nearest photos, so one odd training photo cannot hide a new one.
         """
-        similarity = _unit((features - self.mean) / self.spread) @ self.photos.T
+        similarity = self.directions(features) @ self.photos.T
         return 1 - np.partition(similarity, -self.neighbours, axis=1)[:, -self.neighbours]
+
+    def directions(self, features: np.ndarray) -> np.ndarray:
+        """Scale features so that the product of two rows is their cosine similarity."""
+        return _unit((features - self.mean) / self.spread)
 
     def save(self, path: Path) -> None:
         path.parent.mkdir(parents=True, exist_ok=True)
@@ -59,6 +64,12 @@ class Memory:
                 limit=self.limit,
                 model=self.model,
             )
+
+    @classmethod
+    def fetch(cls, path: Path, weights: Path) -> "Memory":
+        """Like load, but download a published file first if it is missing."""
+        ensure_weights(path)
+        return cls.load(path, weights)
 
     @classmethod
     def load(cls, path: Path, weights: Path) -> "Memory":
