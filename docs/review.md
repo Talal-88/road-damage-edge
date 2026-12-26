@@ -30,8 +30,9 @@ you have checked it.
 uv run --no-sync rde retrain next outputs\queue --device 0
 ```
 
-It continues from `model.weights` with the new photos and 1,000 old ones, so the model does not forget what
-it knew. The new weights are in `runs\next\weights\last.pt`. They also know potholes, if you labelled some.
+It continues from `model.weights` with the new photos and 1,000 old ones, so that the model forgets less of
+what it knew. It still loses some accuracy on the old places (see [Results](#results)), so compare both models
+before you switch. The new weights are in `runs\next\weights\last.pt`. They also know potholes, if you labelled some.
 A memory file belongs to one model, so make a new one with `rde learn-familiar` ([unfamiliar.md](unfamiliar.md)).
 
 ## How photos are chosen
@@ -62,3 +63,33 @@ plays a new city that the model has never seen:
   the model forgets.
 
 To repeat it, run [notebooks/kaggle_review.ipynb](../notebooks/kaggle_review.ipynb) on Kaggle.
+
+## Results
+
+Mean of the three repeats, with the lowest and highest in brackets. All numbers are mAP50, and "none" is the
+model before retraining:
+
+| Photos added | New place | Potholes | Old places |
+|---|---|---|---|
+| none | 0.047 | 0.000 | 0.637 |
+| 100, random | 0.092 (0.075-0.111) | 0.033 (0.023-0.038) | 0.568 (0.563-0.574) |
+| 100, unfamiliar | 0.066 (0.064-0.068) | 0.013 (0.008-0.018) | 0.566 (0.560-0.571) |
+| 100, queue | 0.109 (0.097-0.120) | 0.037 (0.020-0.048) | 0.565 (0.553-0.572) |
+| 300, random | 0.152 (0.140-0.161) | 0.077 (0.058-0.089) | 0.554 (0.547-0.564) |
+| 300, unfamiliar | 0.143 (0.137-0.146) | 0.077 (0.072-0.086) | 0.561 (0.551-0.571) |
+| 300, queue | 0.163 (0.151-0.170) | 0.085 (0.068-0.094) | 0.559 (0.550-0.570) |
+
+- **The queue is slightly better than random on average, but this is not proof.** It won four of the six direct
+  comparisons, the other two were close, and the ranges overlap. Three repeats are too few to be sure.
+- **The gain is in alligator cracks.** Longitudinal cracks were a little worse than with random photos.
+- **It finds more damage to label.** About 70 of 100 queue photos showed damage, against about 42 random ones.
+  They probably also take longer to label.
+- **Choosing by unfamiliarity alone does not help.** With 100 photos it was worse than random in every repeat.
+- **How many photos matters more than which.** 300 random photos beat 100 from the queue.
+- **The model partly forgets.** Every retrained model lost accuracy on the old places, however the photos were
+  chosen.
+- **The new place stays hard.** Even the best model is far below the score on the old places, so 300 photos are
+  not enough to use it there.
+
+India is only one new place, and its photos were also used to choose the method, so the queue may do worse
+elsewhere. The scores of every model are in [results/review.json](../results/review.json).

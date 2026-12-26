@@ -1,4 +1,4 @@
-"""Teach the current model newly labelled photos without forgetting the old ones."""
+"""Teach the current model newly labelled photos, mixed with some old ones."""
 
 from pathlib import Path
 

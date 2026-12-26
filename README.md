@@ -91,7 +91,9 @@ After you have labelled them, `rde retrain` trains the model further:
 uv run rde review path\to\photos outputs\queue --count 100
 ```
 
-See [docs/review.md](docs/review.md) for all steps and how the photos are chosen.
+In a test on a new country, these photos worked slightly better than random ones on average, but three
+repeats are too few to be sure. Retraining also cost some accuracy on the old places. See
+[docs/review.md](docs/review.md) for the steps, how the photos are chosen and all results.
 
 ## Dataset
 

@@ -65,7 +65,7 @@ class UnfamiliarConfig(_Section):
 
 
 class RetrainConfig(_Section):
-    # Old training photos that are mixed in, so the model does not forget them.
+    # Old training photos that are mixed in, so the model forgets less of them.
     old_photos: int = Field(default=1000, ge=0)
     epochs: int = Field(default=30, gt=0)
     seed: int = 0

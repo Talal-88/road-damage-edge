@@ -44,7 +44,7 @@ unfamiliar:
   seed: 0
 
 retrain:
-  # Old training photos that are mixed in with the new ones, so the model does not forget them.
+  # Old training photos that are mixed in with the new ones, so the model forgets less.
   old_photos: 1000
   epochs: 30
   seed: 0
