@@ -2,6 +2,18 @@
 
 Versions follow [Semantic Versioning](https://semver.org/).
 
+## 0.6.0 (2026-12-26)
+
+New photos can now be picked for labelling and used to train the model further.
+
+- `rde review` picks the photos in a folder that are most worth labelling, and `rde retrain` trains on them.
+- In a test on a new country, the picked photos were slightly better than random ones on average. The ranges
+  overlap, so this is not proof.
+- Retraining costs some accuracy on the old places. Compare both models before you switch.
+- `rde test-review` repeats the test. It needs a GPU.
+- The default model and its files are the same as in 0.5.0.
+- Steps, results and limits are in `docs/review.md`.
+
 ## 0.5.0 (2026-12-25)
 
 `rde detect` now says when a photo looks unlike the training photos.
