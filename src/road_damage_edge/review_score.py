@@ -21,6 +21,7 @@ from road_damage_edge.data.splits import read_manifest, read_split
 from road_damage_edge.evaluate import measure, save_result
 from road_damage_edge.retrain import retrain, write_dataset
 from road_damage_edge.review import Looks, choose, look_at
+from road_damage_edge.weights import ensure_weights
 
 COUNTRY = "India"
 # The limit used for the splits chains 2,431 unrelated photos together here. At 40, linked photos
@@ -74,6 +75,7 @@ def compare_methods(
     **overrides,
 ) -> dict:
     """Retrain with photos from every method and score each model. Finished runs are kept."""
+    ensure_weights(config.model.weights)
     root = config.data.root
     pool, test = split_in_half(
         [root / row.image for row in read_manifest(root) if row.country == COUNTRY]

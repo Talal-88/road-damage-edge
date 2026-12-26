@@ -1,5 +1,7 @@
 import json
+from shutil import copyfile
 
+from road_damage_edge import review_score
 from road_damage_edge.config import RetrainConfig, UnfamiliarConfig
 from road_damage_edge.data.splits import read_split
 from road_damage_edge.detect import Detector
@@ -18,7 +20,7 @@ def test_photos_of_one_spot_stay_together(config, tmp_path):
     assert {photos[0], *twins} <= set(pool) or {photos[0], *twins} <= set(test)
 
 
-def test_every_method_is_trained_and_scored_once(config, tmp_path):
+def test_every_method_is_trained_and_scored_once(config, tmp_path, monkeypatch):
     weights = config.model.weights
     known = collect_features(
         Detector.from_config(config.model), read_split(config.data.root, "train")
@@ -31,6 +33,9 @@ def test_every_method_is_trained_and_scored_once(config, tmp_path):
             "retrain": RetrainConfig(old_photos=2, epochs=1),
         }
     )
+    # On a new computer the model is not there yet and has to be downloaded first.
+    published = weights.rename(tmp_path / "published.pt")
+    monkeypatch.setattr(review_score, "ensure_weights", lambda path: copyfile(published, path))
     output = tmp_path / "scores.json"
     options = {"runs": tmp_path / "runs", "counts": (3,), "repeats": 1, "workers": 0}
     report = compare_methods(config, output, **options)
