@@ -3,9 +3,10 @@ from types import SimpleNamespace
 
 import numpy as np
 import pytest
+import torch
 from ultralytics import YOLO
 
-from road_damage_edge import cli
+from road_damage_edge import cli, explain_score
 from road_damage_edge.config import ModelConfig
 from road_damage_edge.detect import read_image, write_image
 from road_damage_edge.explain import Explainer, _fit, draw_heat
@@ -14,6 +15,8 @@ from road_damage_edge.explain_score import blur, hide
 
 @pytest.fixture(scope="module")
 def model():
+    # With random weights, about one model in twelve gives an empty heatmap.
+    torch.manual_seed(0)
     return YOLO("yolo11n.yaml")
 
 
@@ -80,20 +83,19 @@ def test_cli_saves_a_heatmap(tmp_path, image):
     assert read_image(output).shape == image.shape
 
 
-def test_cli_scores_the_heatmaps(tmp_path, config, capsys):
+def test_cli_scores_the_heatmaps(tmp_path, config, monkeypatch, capsys):
     settings = config.model_copy(
         update={"model": config.model.model_copy(update={"confidence": 0.0})}
     )
     file = tmp_path / "config.yaml"
     file.write_text(settings.model_dump_json(), encoding="utf-8")
     output = tmp_path / "scores.json"
-    code = cli.main(["test-heatmap", str(output), "--photos", "3", "--config", str(file)])
-    printed = capsys.readouterr()
-    if code:  # an untrained model may find nothing above the weakest box
-        assert "too few photos" in printed.err
-    else:
-        assert set(json.loads(output.read_text())["mean_drop"]) == {
-            "heatmap",
-            "grad_cam",
-            "other_photo",
-        }
+    # An untrained model finds only very weak boxes, so accept those too.
+    monkeypatch.setattr(explain_score, "WEAKEST_BOX", 0.0)
+
+    assert cli.main(["test-heatmap", str(output), "--photos", "3", "--config", str(file)]) == 0
+
+    report = json.loads(output.read_text())
+    assert report["photos"] == 1  # the test split has two photos, and the first only lends its map
+    assert set(report["mean_drop"]) == {"heatmap", "grad_cam", "other_photo"}
+    assert "Plain Grad-CAM" in capsys.readouterr().out
