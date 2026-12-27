@@ -139,7 +139,8 @@ uv run pytest
 uv run ruff check .
 ```
 
-The tests use a small untrained model and generated images, so they need no downloads.
+The tests use a small untrained model and generated images, so they need no downloads. The tests of the
+browser code are skipped if [Node.js](https://nodejs.org/) is missing.
 
 ## License
 
