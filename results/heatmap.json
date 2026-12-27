@@ -1,0 +1,10 @@
+{
+  "split": "test",
+  "photos": 128,
+  "hidden_share": 0.1,
+  "mean_drop": {
+    "heatmap": 0.763,
+    "grad_cam": 0.249,
+    "other_photo": 0.186
+  }
+}

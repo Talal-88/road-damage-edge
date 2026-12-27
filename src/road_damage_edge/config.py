@@ -71,6 +71,11 @@ class RetrainConfig(_Section):
     seed: int = 0
 
 
+class DemoConfig(_Section):
+    # Shown next to the model above, to compare the two.
+    compressed: Path = Path("weights/road-damage-robust-int8.onnx")
+
+
 class Config(_Section):
     model: ModelConfig
     data: DataConfig = DataConfig()
@@ -78,6 +83,7 @@ class Config(_Section):
     quantize: QuantizeConfig = QuantizeConfig()
     unfamiliar: UnfamiliarConfig = UnfamiliarConfig()
     retrain: RetrainConfig = RetrainConfig()
+    demo: DemoConfig = DemoConfig()
 
 
 def load_config(path: Path) -> Config:
