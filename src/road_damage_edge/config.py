@@ -74,6 +74,8 @@ class RetrainConfig(_Section):
 class DemoConfig(_Section):
     # Shown next to the model above, to compare the two.
     compressed: Path = Path("weights/road-damage-robust-int8.onnx")
+    # The memory file of that model. Only the online demo needs it.
+    compressed_memory: Path = Path("weights/road-damage-robust-int8-memory.npz")
 
 
 class Config(_Section):

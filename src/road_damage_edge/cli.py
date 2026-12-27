@@ -119,6 +119,11 @@ def build_parser() -> argparse.ArgumentParser:
     add_config_option(demo)
     demo.set_defaults(run=run_demo)
 
+    site = commands.add_parser("build-site", help="build the demo that runs in the browser")
+    site.add_argument("output", type=Path, help="new folder for the files")
+    add_config_option(site)
+    site.set_defaults(run=run_build_site)
+
     heat = commands.add_parser(
         "test-heatmap", help="check that the heatmap shows the areas that matter"
     )
@@ -291,6 +296,13 @@ def run_demo(args: argparse.Namespace) -> None:
     from road_damage_edge.demo import launch
 
     launch(load_config(args.config), args.host, args.port)
+
+
+def run_build_site(args: argparse.Namespace) -> None:
+    from road_damage_edge.web import build_site
+
+    build_site(load_config(args.config), args.output)
+    print(f"saved {args.output}")
 
 
 def run_test_heatmap(args: argparse.Namespace) -> None:
