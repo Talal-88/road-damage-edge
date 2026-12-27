@@ -8,6 +8,7 @@ license = "AGPL-3.0-only"
 license-files = ["LICENSE"]
 authors = [{ name = "Talal Al-Bulushi" }]
 dependencies = [
+    "gradio>=6.30",
     "numpy>=2.0",
     "onnx>=1.18",
     "onnxruntime>=1.22",

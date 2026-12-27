@@ -7,13 +7,12 @@ poor-quality images, and able to say "I have not seen this before" instead of gu
 
 **Status:** the detector is trained and finds three kinds of cracks: longitudinal, transverse and
 alligator. It can be compressed to INT8, flag photos of unfamiliar places and pick the photos most worth
-labelling. The demo is still to come.
+labelling. A local web page shows all of it. An online version is still to come.
 
-![The same road, clean and with motion blur](docs/images/detections.jpg)
+![The demo page with boxes from both models and a heatmap](docs/images/demo.jpg)
 
-One test photo where the training for poor conditions helps: the baseline model finds nothing after
-motion blur is added. Photo: `Japan_006156` from
-[RDD2022](https://github.com/sekilab/RoadDamageDetector), CC BY-SA 4.0, with blur and boxes added.
+The road photo is `Japan_006156` from [RDD2022](https://github.com/sekilab/RoadDamageDetector), CC BY-SA 4.0,
+with boxes and colours added.
 
 ## Quick start
 
@@ -32,10 +31,17 @@ uv sync
 ```
 
 ```powershell
+uv run rde demo
+```
+
+Then open http://127.0.0.1:7860 and try your own photo or an example. The photos stay on your computer. See
+[docs/demo.md](docs/demo.md) for what the page shows. To check one photo without the page:
+
+```powershell
 uv run rde detect path\to\photo.jpg --output outputs\result.jpg
 ```
 
-The first run downloads the trained model and its memory of training photos (about 7 MB) into `weights/`.
+The first run downloads the trained models and a memory of training photos (about 10 MB) into `weights/`.
 Settings such as the confidence threshold are in [configs/default.yaml](configs/default.yaml).
 
 ## Results
@@ -48,6 +54,10 @@ mAP50 on 1,791 test photos (higher is better). Level 3 is stronger than anything
 | Motion blur, level 3 | 0.026 | 0.226 |
 | Glare, level 3 | 0.324 | 0.507 |
 | Low light, level 3 | 0.016 | 0.135 |
+
+![The same road, clean and with motion blur](docs/images/detections.jpg)
+
+One test photo where the training for poor conditions helps: the baseline finds nothing after blur is added.
 
 The model still misses damage, and very dark photos remain a weak spot. See
 [docs/results.md](docs/results.md) for all scores and limits, and [docs/training.md](docs/training.md) to
@@ -82,6 +92,12 @@ of 0.5 is guessing and 1.0 is perfect:
 It notices new places well, but often misses new damage on a familiar road. See
 [docs/unfamiliar.md](docs/unfamiliar.md) for how it works, its limits and how to turn it off.
 
+### Heatmap
+
+The demo and `rde detect --heatmap` show which parts of a photo led to the boxes. Blurring the hottest 10% of a
+photo removes 76% of the confidence on average, against 19% with the heatmap of another photo. See
+[docs/heatmap.md](docs/heatmap.md).
+
 ### Review queue
 
 `rde review` goes through a folder and picks a varied set of photos that the detector is unsure about.
@@ -109,7 +125,7 @@ uv run rde corrupt path\to\photo.jpg outputs\dark.jpg --kind low_light --level 3
 
 ## Planned
 
-- **Demo:** a web page to try all of this on your own photo.
+- **Online demo:** the same page on Hugging Face, with nothing to install.
 
 See [docs/design.md](docs/design.md) for how the parts fit together.
 

@@ -113,6 +113,11 @@ def build_parser() -> argparse.ArgumentParser:
     test_queue.add_argument("--device", default="cpu", help="cpu, or a GPU number such as 0")
     test_queue.set_defaults(run=run_test_review)
 
+    demo = commands.add_parser("demo", help="open a web page to try all of this")
+    demo.add_argument("--port", type=int, default=7860)
+    add_config_option(demo)
+    demo.set_defaults(run=run_demo)
+
     heat = commands.add_parser(
         "test-heatmap", help="check that the heatmap shows the areas that matter"
     )
@@ -279,6 +284,12 @@ def run_test_review(args: argparse.Namespace) -> None:
     from road_damage_edge.review_score import compare_methods, table
 
     print(table(compare_methods(load_config(args.config), args.output, args.device)))
+
+
+def run_demo(args: argparse.Namespace) -> None:
+    from road_damage_edge.demo import launch
+
+    launch(load_config(args.config), args.port)
 
 
 def run_test_heatmap(args: argparse.Namespace) -> None:

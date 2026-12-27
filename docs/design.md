@@ -14,6 +14,7 @@ The parts of the project and why they are the way they are.
 6. **Review queue:** pick the photos most worth labelling, and train the model further on them. See
    [review.md](review.md).
 7. **Explaining:** show which parts of a photo led to the boxes. See [heatmap.md](heatmap.md).
+8. **Demo:** a local web page for all of this. See [demo.md](demo.md).
 
 ## Decisions
 
@@ -50,6 +51,7 @@ code when it is loaded, so the download is checked against a fixed SHA-256 first
 - **`review.py`, `retrain.py`, `review_score.py`:** pick photos for labelling, train on them and test
   whether that beats random photos.
 - **`explain.py`, `explain_score.py`:** draw heatmaps and check that they show the areas that matter.
+- **`demo.py`:** the web page.
 - **`weights.py`:** downloads the published models and checks them.
 - **`data/`:** downloads the dataset, converts labels, groups similar photos, builds the splits and
   checks them.

@@ -48,3 +48,7 @@ retrain:
   old_photos: 1000
   epochs: 30
   seed: 0
+
+demo:
+  # Shown next to the model at the top, which must be a .pt file here.
+  compressed: weights/road-damage-robust-int8.onnx
