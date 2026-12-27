@@ -18,6 +18,7 @@ def build_parser() -> argparse.ArgumentParser:
     detect.add_argument("image", type=Path)
     add_config_option(detect)
     detect.add_argument("--output", type=Path, help="save a copy of the image with boxes")
+    detect.add_argument("--heatmap", type=Path, help="save a copy that shows what led to the boxes")
     detect.set_defaults(run=run_detect)
 
     download = commands.add_parser("download", help="download the RDD2022 countries we use")
@@ -111,6 +112,14 @@ def build_parser() -> argparse.ArgumentParser:
     add_config_option(test_queue)
     test_queue.add_argument("--device", default="cpu", help="cpu, or a GPU number such as 0")
     test_queue.set_defaults(run=run_test_review)
+
+    heat = commands.add_parser(
+        "test-heatmap", help="check that the heatmap shows the areas that matter"
+    )
+    heat.add_argument("output", type=Path, help="JSON file for the scores")
+    heat.add_argument("--photos", type=int, default=200)
+    add_config_option(heat)
+    heat.set_defaults(run=run_test_heatmap)
 
     corrupt = commands.add_parser("corrupt", help="add blur, glare or low light to an image")
     corrupt.add_argument("image", type=Path)
@@ -272,6 +281,15 @@ def run_test_review(args: argparse.Namespace) -> None:
     print(table(compare_methods(load_config(args.config), args.output, args.device)))
 
 
+def run_test_heatmap(args: argparse.Namespace) -> None:
+    from road_damage_edge.evaluate import save_result
+    from road_damage_edge.explain_score import score_heatmaps, table
+
+    report = score_heatmaps(load_config(args.config), args.photos)
+    save_result(report, args.output)
+    print(table(report))
+
+
 def run_corrupt(args: argparse.Namespace) -> None:
     from road_damage_edge.corrupt import corrupt
     from road_damage_edge.detect import read_image, write_image
@@ -302,7 +320,7 @@ def run_detect(args: argparse.Namespace) -> None:
     print(f"{len(detections)} detection(s)")
     for detection in detections:
         box = ", ".join(f"{value:.0f}" for value in detection.box)
-        print(f"  {detection.label:<16}{detection.confidence:.2f}  [{box}]")
+        print(f"  {detection.label:<20}{detection.confidence:.2f}  [{box}]")
 
     if memory:
         distance = float(memory.distance(view.features[None])[0])
@@ -312,6 +330,13 @@ def run_detect(args: argparse.Namespace) -> None:
     if args.output:
         write_image(args.output, draw(image, detections))
         print(f"saved {args.output}")
+
+    if args.heatmap:
+        from road_damage_edge.explain import Explainer, draw_heat
+
+        heat = Explainer.from_config(config.model).explain(image)
+        write_image(args.heatmap, draw_heat(image, heat.values))
+        print(f"saved {args.heatmap}")
 
 
 def main(argv: Sequence[str] | None = None) -> int:
