@@ -6,6 +6,7 @@ import pytest
 import torch
 
 from road_damage_edge import demo as page
+from road_damage_edge.cli import main
 from road_damage_edge.config import Config, DemoConfig, ModelConfig, UnfamiliarConfig
 from road_damage_edge.demo import NO_CHANGE, Demo, build_page, shrink
 from road_damage_edge.detect import Detector, write_image
@@ -127,3 +128,11 @@ def test_the_page_can_be_built(demo, monkeypatch, folder, with_examples):
     blocks = build_page(demo)
     assert blocks.analytics_enabled is False
     assert blocks.delete_cache == page.DELETE_UPLOADS
+
+
+def test_page_is_only_open_to_this_computer_by_default(monkeypatch):
+    calls = []
+    monkeypatch.setattr(page, "launch", lambda config, host, port: calls.append((host, port)))
+    main(["demo"])
+    main(["demo", "--host", "0.0.0.0", "--port", "9000"])
+    assert calls == [("127.0.0.1", 7860), ("0.0.0.0", 9000)]

@@ -115,6 +115,7 @@ def build_parser() -> argparse.ArgumentParser:
 
     demo = commands.add_parser("demo", help="open a web page to try all of this")
     demo.add_argument("--port", type=int, default=7860)
+    demo.add_argument("--host", default="127.0.0.1", help="0.0.0.0 lets other computers connect")
     add_config_option(demo)
     demo.set_defaults(run=run_demo)
 
@@ -289,7 +290,7 @@ def run_test_review(args: argparse.Namespace) -> None:
 def run_demo(args: argparse.Namespace) -> None:
     from road_damage_edge.demo import launch
 
-    launch(load_config(args.config), args.port)
+    launch(load_config(args.config), args.host, args.port)
 
 
 def run_test_heatmap(args: argparse.Namespace) -> None:

@@ -7,6 +7,21 @@ uv run rde demo
 Then open http://127.0.0.1:7860. The first start takes longer, because it downloads the two models and the
 memory file (about 10 MB). Press Ctrl+C to stop. Use `--port` if the port is taken.
 
+## With Docker
+
+This needs [Docker](https://docs.docker.com/get-started/get-docker/) but no Python. The models are inside the
+image, so it also works offline once it is built. It takes up about 2.9 GB, mostly PyTorch.
+
+```powershell
+docker build -t road-damage-edge .
+```
+
+```powershell
+docker run --rm -p 127.0.0.1:7860:7860 road-damage-edge
+```
+
+Keep `127.0.0.1` in the command. Without it, other computers in your network can open the page too.
+
 ## One photo
 
 Choose your own photo or an example, add blur, glare or low light if you like, and press **Find damage**:
@@ -25,8 +40,8 @@ labelling, use `rde review` ([review.md](review.md)).
 
 ## Privacy
 
-- The page only listens on your own computer, and the photos stay there. Gradio's usage statistics, web fonts,
-  run history and share button are turned off.
+- The page only listens on your own computer unless you change `--host`, and the photos stay there. Gradio's
+  usage statistics, web fonts, run history and share button are turned off.
 - Uploads are kept in a temporary folder. They are deleted after about an hour, and the folder is deleted when
   you stop the page with Ctrl+C.
 
