@@ -24,6 +24,7 @@ def settings(folder):
     from ultralytics import YOLO
 
     weights = folder / "model.pt"
+    torch.manual_seed(0)
     YOLO("yolo11n.yaml").save(weights)
     compressed = export_onnx(weights, 64)
     model = ModelConfig(weights=weights, image_size=64, confidence=0.001)

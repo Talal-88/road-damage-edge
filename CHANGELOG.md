@@ -2,6 +2,20 @@
 
 Versions follow [Semantic Versioning](https://semver.org/).
 
+## 0.7.0 (2026-12-27)
+
+A local web page shows everything on your own photos.
+
+- `rde demo` opens the page. It compares the normal and the INT8 model, adds blur, glare or low light, says
+  whether a photo is familiar and ranks several photos for labelling.
+- Photos stay on your computer and are deleted when you stop the page.
+- A heatmap shows which parts of a photo led to the boxes, on the page and with `rde detect --heatmap`.
+  `rde test-heatmap` checks that it marks the areas that matter.
+- Gradio is a new dependency, so run `uv sync` after updating.
+- Fixed: `rde detect` printed "transverse_crack" and its confidence without a space.
+- The models are the same as in 0.5.0.
+- More in `docs/demo.md` and `docs/heatmap.md`.
+
 ## 0.6.0 (2026-12-26)
 
 New photos can now be picked for labelling and used to train the model further.

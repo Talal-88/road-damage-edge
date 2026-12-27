@@ -840,7 +840,7 @@ wheels = [
 
 [[package]]
 name = "road-damage-edge"
-version = "0.6.0"
+version = "0.7.0"
 source = { editable = "." }
 dependencies = [
     { name = "gradio" },

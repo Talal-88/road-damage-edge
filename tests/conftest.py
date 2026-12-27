@@ -1,6 +1,7 @@
 import cv2
 import numpy as np
 import pytest
+import torch
 from ultralytics import YOLO
 
 from road_damage_edge.config import Config, DataConfig, ModelConfig, TrainConfig
@@ -34,6 +35,7 @@ def dataset(tmp_path):
 def config(dataset, tmp_path):
     """Two epochs on the tiny generated dataset, starting from an untrained model."""
     weights = tmp_path / "untrained.pt"
+    torch.manual_seed(0)  # the same untrained model every time
     YOLO("yolo11n.yaml").save(weights)
     return Config(
         model=ModelConfig(weights=weights, image_size=64),
