@@ -2,6 +2,18 @@
 
 Versions follow [Semantic Versioning](https://semver.org/).
 
+## 1.0.0 (2026-12-27)
+
+The detector now runs in your browser, with nothing to install.
+
+- The online demo is at https://talal-88.github.io/road-damage-edge/. It runs the INT8 model on your own device,
+  so no photo is uploaded. On 120 dataset photos it gave the same boxes as the Python version.
+- The full local demo can also run with Docker. Steps are in `docs/demo.md`.
+- `rde build-site` puts the files of the online demo together.
+- `rde demo --host` can open the page to other computers. By default it stays on your own.
+- The models are the same as in 0.5.0.
+- More in `docs/online-demo.md`.
+
 ## 0.7.0 (2026-12-27)
 
 A local web page shows everything on your own photos.
