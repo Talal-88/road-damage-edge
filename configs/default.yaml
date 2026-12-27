@@ -50,5 +50,7 @@ retrain:
   seed: 0
 
 demo:
-  # Shown next to the model at the top, which must be a .pt file here.
+  # Shown next to the model at the top, which must be a .pt file here. The online demo uses only
+  # this one, with its own memory file.
   compressed: weights/road-damage-robust-int8.onnx
+  compressed_memory: weights/road-damage-robust-int8-memory.npz

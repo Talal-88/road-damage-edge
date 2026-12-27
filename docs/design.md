@@ -15,6 +15,7 @@ The parts of the project and why they are the way they are.
    [review.md](review.md).
 7. **Explaining:** show which parts of a photo led to the boxes. See [heatmap.md](heatmap.md).
 8. **Demo:** a local web page for all of this. See [demo.md](demo.md).
+9. **Online demo:** the INT8 model in the visitor's browser. See [online-demo.md](online-demo.md).
 
 ## Decisions
 
@@ -37,6 +38,10 @@ on every kind of poor photo.
 **A photo without a label file is not checked.** The review queue never treats the detector's own boxes
 as labels. Otherwise the model would learn from its own mistakes.
 
+**The online demo has no server.** The model is small enough for a browser, so hosting is free and no photo
+leaves the device. The cost is a second version of the image steps in JavaScript, which the tests compare with
+the Python one.
+
 **Weights come from the GitHub release.** They are too large for the repository. A `.pt` file can run
 code when it is loaded, so the download is checked against a fixed SHA-256 first.
 
@@ -51,7 +56,8 @@ code when it is loaded, so the download is checked against a fixed SHA-256 first
 - **`review.py`, `retrain.py`, `review_score.py`:** pick photos for labelling, train on them and test
   whether that beats random photos.
 - **`explain.py`, `explain_score.py`:** draw heatmaps and check that they show the areas that matter.
-- **`demo.py`:** the web page.
+- **`demo.py`:** the local web page.
+- **`web.py`, `web/`:** the page that runs in the browser, and the command that puts its files together.
 - **`weights.py`:** downloads the published models and checks them.
 - **`data/`:** downloads the dataset, converts labels, groups similar photos, builds the splits and
   checks them.

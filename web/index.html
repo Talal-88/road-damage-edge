@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <!-- The browser blocks any connection to another server, so no photo can be sent away. -->
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; img-src 'self' blob: data:; object-src 'none'; base-uri 'none'; form-action 'none'"
+    />
+    <title>Road Damage Edge</title>
+    <meta name="description" content="Finds cracks in road photos, right in your browser." />
+    <link rel="icon" href="icon.svg" />
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <header>
+      <h1>Road Damage Edge</h1>
+      <p>
+        Finds cracks in road photos with a 3.3 MB model that runs in your browser. Your photo stays on
+        this device.
+      </p>
+    </header>
+
+    <main>
+      <section class="controls" aria-label="Photo and settings">
+        <label id="drop" class="drop">
+          <input id="file" type="file" accept="image/*" />
+          <strong>Choose a photo</strong>
+          <span>or drop one here</span>
+        </label>
+
+        <fieldset id="examples">
+          <legend>Examples</legend>
+          <button type="button">
+            <img src="examples/Japan_006156.jpg" alt="Road with many cracks, Japan" />
+          </button>
+          <button type="button">
+            <img src="examples/Japan_006025.jpg" alt="Road through fields, Japan" />
+          </button>
+          <button type="button">
+            <img src="examples/Czech_003345.jpg" alt="Worn road by a river, Czech Republic" />
+          </button>
+          <button type="button">
+            <img src="examples/India_001996.jpg" alt="Hazy street, India" />
+          </button>
+          <button type="button">
+            <img src="examples/China_Drone_001764.jpg" alt="Road markings from above, China" />
+          </button>
+        </fieldset>
+
+        <fieldset class="conditions">
+          <legend>Add a poor condition</legend>
+          <label><input type="radio" name="condition" value="" checked /> None</label>
+          <label><input type="radio" name="condition" value="motion_blur" /> Motion blur</label>
+          <label><input type="radio" name="condition" value="glare" /> Glare</label>
+          <label><input type="radio" name="condition" value="low_light" /> Low light</label>
+          <label class="level">
+            Strength
+            <input id="level" type="range" min="1" max="3" value="2" disabled />
+          </label>
+        </fieldset>
+      </section>
+
+      <section class="results" aria-label="Result">
+        <p id="status" role="status">Loading the model…</p>
+        <div id="output" hidden>
+          <canvas id="result" role="img"></canvas>
+          <p id="found"></p>
+          <p id="familiar"></p>
+          <p id="time"></p>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      <p>
+        The model misses some damage and does not know potholes, so do not use it for safety decisions.
+      </p>
+      <p>
+        <a href="https://github.com/Talal-88/road-damage-edge">Source code and test results</a>
+        (AGPL-3.0). Example photos from
+        <a href="https://github.com/sekilab/RoadDamageDetector">RDD2022</a>, CC BY-SA 4.0. Uses
+        <a href="licenses.txt">ONNX Runtime Web</a>.
+      </p>
+    </footer>
+    <script type="module" src="app.js"></script>
+  </body>
+</html>

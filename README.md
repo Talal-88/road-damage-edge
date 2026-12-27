@@ -7,7 +7,10 @@ poor-quality images, and able to say "I have not seen this before" instead of gu
 
 **Status:** the detector is trained and finds three kinds of cracks: longitudinal, transverse and
 alligator. It can be compressed to INT8, flag photos of unfamiliar places and pick the photos most worth
-labelling. A local web page shows all of it. An online version is still to come.
+labelling.
+
+**[Try it in your browser](https://talal-88.github.io/road-damage-edge/)**: nothing to install, and your photo stays
+on your device. The full demo below also shows a heatmap and compares the models.
 
 ![The demo page with boxes from both models and a heatmap](docs/images/demo.jpg)
 
@@ -35,7 +38,8 @@ uv run rde demo
 ```
 
 Then open http://127.0.0.1:7860 and try your own photo or an example. The photos stay on your computer. See
-[docs/demo.md](docs/demo.md) for what the page shows. To check one photo without the page:
+[docs/demo.md](docs/demo.md) for what the page shows and how to start it with Docker instead. To check one
+photo without the page:
 
 ```powershell
 uv run rde detect path\to\photo.jpg --output outputs\result.jpg
@@ -122,10 +126,6 @@ To see what a photo looks like in poor conditions:
 ```powershell
 uv run rde corrupt path\to\photo.jpg outputs\dark.jpg --kind low_light --level 3
 ```
-
-## Planned
-
-- **Online demo:** the same page on Hugging Face, with nothing to install.
 
 See [docs/design.md](docs/design.md) for how the parts fit together.
 

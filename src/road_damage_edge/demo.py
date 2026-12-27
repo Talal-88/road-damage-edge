@@ -204,13 +204,13 @@ def build_page(demo: Demo) -> gr.Blocks:
     return page
 
 
-def launch(config: Config, port: int) -> None:
+def launch(config: Config, host: str, port: int) -> None:
     demo = Demo(config)
     # A folder of our own, so that all uploads are gone when the page is stopped.
     with tempfile.TemporaryDirectory(prefix="rde-demo-", ignore_cleanup_errors=True) as uploads:
         os.environ["GRADIO_TEMP_DIR"] = uploads
         build_page(demo).launch(
-            server_name="127.0.0.1",
+            server_name=host,
             server_port=port,
             share=False,
             ssr_mode=False,
